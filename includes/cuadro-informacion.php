@@ -6,10 +6,10 @@
  * y documentacion/soporte dentro del panel de administracion.
  *
  * Variables esperadas en el scope del include:
- * - $apg_sms['donacion']   URL para donaciones.
+ * - apg_sms_enlace( 'donacion' )   URL para donaciones.
  * - $apg_sms['plugin']     Nombre legible del plugin.
- * - $apg_sms['plugin_url'] URL de la documentacion/sitio del plugin.
- * - $apg_sms['soporte']    URL de la pagina de soporte.
+ * - apg_sms_enlace( 'plugin_url' ) URL de la documentacion/sitio del plugin.
+ * - apg_sms_enlace( 'soporte' )    URL de la pagina de soporte.
  * - $apg_sms['puntuacion'] URL del listado en WordPress.org.
  * - $apg_sms['plugin_uri'] URL del plugin en WordPress.org.
  *
@@ -28,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
 				<?php esc_html_e( 'If you enjoy this plugin and find it helpful, please make a donation:', 'woocommerce-apg-sms-notifications' ); ?>
 			</p>
 			<p>
-				<a href="<?php echo esc_url( $apg_sms['donacion'] ); ?>" target="_blank" title="<?php esc_attr_e( 'Make a donation by ', 'woocommerce-apg-sms-notifications' ); ?>APG"><span class="genericon genericon-cart"></span></a>
+				<a href="<?php echo esc_url( apg_sms_enlace( 'donacion' ) ); ?>" target="_blank" title="<?php esc_attr_e( 'Make a donation by ', 'woocommerce-apg-sms-notifications' ); ?>APG"><span class="genericon genericon-cart"></span></a>
 			</p>
 		</div>
 		<div class="columna">
@@ -77,8 +77,8 @@ defined( 'ABSPATH' ) || exit;
 				<?php esc_html_e( 'Documentation and Support:', 'woocommerce-apg-sms-notifications' ); ?>
 			</p>
 			<p>
-				<a href="<?php echo esc_url( $apg_sms['plugin_url'] ); ?>" title="<?php echo esc_attr( $apg_sms['plugin'] ); ?>"><span class="genericon genericon-book"></span></a>
-				<a href="<?php echo esc_url( $apg_sms['soporte'] ); ?>" title="<?php esc_attr_e( 'Support', 'woocommerce-apg-sms-notifications' ); ?>"><span class="genericon genericon-cog"></span></a>
+				<a href="<?php echo esc_url( apg_sms_enlace( 'plugin_url' ) ); ?>" title="<?php echo esc_attr( $apg_sms['plugin'] ); ?>"><span class="genericon genericon-book"></span></a>
+				<a href="<?php echo esc_url( apg_sms_enlace( 'soporte' ) ); ?>" title="<?php esc_attr_e( 'Support', 'woocommerce-apg-sms-notifications' ); ?>"><span class="genericon genericon-cog"></span></a>
 			</p>
 		</div>
 	</div>

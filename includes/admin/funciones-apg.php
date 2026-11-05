@@ -3,12 +3,31 @@
 defined( 'ABSPATH' ) || exit;
 
 // Definimos las variables.
+/* Devuelve la direccion de la web en el idioma de quien mira la pantalla. Se resuelve al usarla y
+nunca al cargar el plugin, porque hasta que WordPress no identifica al usuario no se sabe su idioma. */
+function apg_sms_enlace( $clave ) {
+	global $apg_sms;
+
+	if ( ! isset( $apg_sms['enlaces'][ $clave ] ) ) {
+		return '';
+	}
+
+	$par = $apg_sms['enlaces'][ $clave ];
+
+	return ( 0 === strpos( get_user_locale(), 'es' ) ) ? $par[0] : $par[1];
+}
+
 $apg_sms = array(
 	'plugin'     => 'WC - APG SMS Notifications',
 	'plugin_uri' => 'woocommerce-apg-sms-notifications',
-	'donacion'   => 'https://artprojectgroup.es/tienda/donacion',
-	'soporte'    => 'https://artprojectgroup.es/tienda/soporte-tecnico',
-	'plugin_url' => 'https://artprojectgroup.es/plugins-para-woocommerce/wc-apg-sms-notifications',
+	//Cada direccion de la web, en espanol y en ingles.
+	'enlaces' => array(
+		'web' => array( 'https://artprojectgroup.es/', 'https://artprojectgroup.com/' ),
+		'plugin_url' => array( 'https://artprojectgroup.es/plugins-para-woocommerce/wc-apg-notificaciones-sms', 'https://artprojectgroup.com/woocommerce-plugins/wc-apg-sms-notifications' ),
+		'donacion' => array( 'https://artprojectgroup.es/tienda/donacion', 'https://artprojectgroup.com/shop/donation' ),
+		'soporte' => array( 'https://artprojectgroup.es/tienda/soporte-tecnico', 'https://artprojectgroup.com/shop/technical-support' ),
+		'documentacion' => array( 'https://artprojectgroup.es/documentacion/wc-apg-notificaciones-sms', 'https://artprojectgroup.com/documentation/wc-apg-sms-notifications' ),
+		),
 	'ajustes'    => 'admin.php?page=apg_sms',
 	'puntuacion' => 'https://wordpress.org/support/view/plugin-reviews/woocommerce-apg-sms-notifications',
 );
@@ -27,8 +46,8 @@ function apg_sms_enlaces( $enlaces, $archivo ) {
 	global $apg_sms;
 
 	if ( DIRECCION_apg_sms === $archivo ) {
-		$enlaces[] = '<a href="' . esc_url( $apg_sms['donacion'] ) . '" target="_blank" title="' . esc_attr__( 'Make a donation by ', 'woocommerce-apg-sms-notifications' ) . 'APG"><span class="genericon genericon-cart"></span></a>';
-		$enlaces[] = '<a href="' . esc_url( $apg_sms['plugin_url'] ) . '" target="_blank" title="' . esc_attr( $apg_sms['plugin'] ) . '"><strong class="artprojectgroup">APG</strong></a>';
+		$enlaces[] = '<a href="' . esc_url( apg_sms_enlace( 'donacion' ) ) . '" target="_blank" title="' . esc_attr__( 'Make a donation by ', 'woocommerce-apg-sms-notifications' ) . 'APG"><span class="genericon genericon-cart"></span></a>';
+		$enlaces[] = '<a href="' . esc_url( apg_sms_enlace( 'plugin_url' ) ) . '" target="_blank" title="' . esc_attr( $apg_sms['plugin'] ) . '"><strong class="artprojectgroup">APG</strong></a>';
 		$enlaces[] = '<a href="https://www.facebook.com/artprojectgroup" title="' . esc_attr__( 'Follow us on ', 'woocommerce-apg-sms-notifications' ) . 'Facebook" target="_blank"><span class="genericon genericon-facebook-alt"></span></a> <a href="https://x.com/artprojectgroup" title="' . esc_attr__( 'Follow us on ', 'woocommerce-apg-sms-notifications' ) . 'X" target="_blank"><span class="genericon genericon-x-alt"></span></a> <a href="https://es.linkedin.com/in/artprojectgroup" title="' . esc_attr__( 'Follow us on ', 'woocommerce-apg-sms-notifications' ) . 'LinkedIn" target="_blank"><span class="genericon genericon-linkedin"></span></a>';
 		$enlaces[] = '<a href="https://profiles.wordpress.org/artprojectgroup/" title="' . esc_attr__( 'More plugins on ', 'woocommerce-apg-sms-notifications' ) . 'WordPress" target="_blank"><span class="genericon genericon-wordpress"></span></a>';
 		$enlaces[] = '<a href="mailto:info@artprojectgroup.es" title="' . esc_attr__( 'Contact us by ', 'woocommerce-apg-sms-notifications' ) . 'e-mail"><span class="genericon genericon-mail"></span></a> <a href="skype:artprojectgroup" title="' . esc_attr__( 'Contact us by ', 'woocommerce-apg-sms-notifications' ) . 'Skype"><span class="genericon genericon-skype"></span></a>';
@@ -55,7 +74,7 @@ function apg_sms_enlace_de_ajustes( $enlaces ) {
 
 	$enlaces_de_ajustes = array(
 		'<a href="' . esc_url( $apg_sms['ajustes'] ) . '" title="' . esc_attr( $settings_title ) . '">' . esc_html__( 'Settings', 'woocommerce-apg-sms-notifications' ) . '</a>',
-		'<a href="' . esc_url( $apg_sms['soporte'] ) . '" title="' . esc_attr( $support_title ) . '">' . esc_html__( 'Support', 'woocommerce-apg-sms-notifications' ) . '</a>',
+		'<a href="' . esc_url( apg_sms_enlace( 'soporte' ) ) . '" title="' . esc_attr( $support_title ) . '">' . esc_html__( 'Support', 'woocommerce-apg-sms-notifications' ) . '</a>',
 	);
 
 	foreach ( $enlaces_de_ajustes as $enlace_de_ajustes ) {

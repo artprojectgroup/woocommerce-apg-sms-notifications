@@ -1,11 +1,11 @@
 === WC - APG SMS Notifications ===
 Contributors: artprojectgroup
-Donate link: https://artprojectgroup.es/tienda/donacion
+Donate link: https://artprojectgroup.com/shop/donation
 Tags: SMS notifications, SMS gateway, SMS messages
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.5.0
+Stable tag: 3.5.1
 WC requires at least: 5.6
 WC tested up to: 11.2.1
 License: GNU General Public License v3 or later
@@ -73,30 +73,30 @@ Add to your WooCommerce store SMS notifications to your customers when the order
 * Contextual help on the settings page, explaining every setting without leaving the screen.
 
 = Translations =
-* Español ([**Art Project Group**](https://artprojectgroup.es/)).
-* English ([**Art Project Group**](https://artprojectgroup.es/)).
+* Español ([**Art Project Group**](https://artprojectgroup.com/)).
+* English ([**Art Project Group**](https://artprojectgroup.com/)).
 * French ([**Studios Jurdan**](http://www.jurdan.biz)).
 
 = Technical support =
-**Art Project Group** offers [**Technical support**](https://artprojectgroup.es/tienda/soporte-tecnico) to configure or install ***WC - APG SMS Notifications***.
+**Art Project Group** offers [**Technical support**](https://artprojectgroup.com/shop/technical-support) to configure or install ***WC - APG SMS Notifications***.
 
 = Origin =
 **WC - APG SMS Notifications** was created following a request from [Chirag Vora](https://profiles.wordpress.org/chirag740) to add to WooCommerce the ability to send notifications about the order status through SMS messages.
 
 = More information =
-On our official website you can learn more about [**WC - APG SMS Notifications**](https://artprojectgroup.es/plugins-para-woocommerce/wc-apg-sms-notifications). 
+On our official website you can learn more about [**WC - APG SMS Notifications**](https://artprojectgroup.com/woocommerce-plugins/wc-apg-sms-notifications). 
 
-You can also read the [full documentation](https://artprojectgroup.es/documentacion/wc-apg-notificaciones-sms), with every setting explained one by one.
+You can also read the [full documentation](https://artprojectgroup.com/documentation/wc-apg-sms-notifications), with every setting explained one by one.
 
 = Comments =
 Don’t forget to leave us your comment on:
 
-* [WC - APG SMS Notifications](https://artprojectgroup.es/plugins-para-woocommerce/wc-apg-sms-notifications) on Art Project Group.
+* [WC - APG SMS Notifications](https://artprojectgroup.com/woocommerce-plugins/wc-apg-sms-notifications) on Art Project Group.
 * [Art Project Group](https://www.facebook.com/artprojectgroup) on Facebook.
 * [@artprojectgroup](https://x.com/artprojectgroup) on X.
 
 = More plugins =
-Remember that you can find more [plugins for WordPress](https://artprojectgroup.es/plugins-para-wordpress) and more [plugins for WooCommerce](https://artprojectgroup.es/plugins-para-woocommerce) on [Art Project Group](https://artprojectgroup.es) and our profile on [WordPress](https://profiles.wordpress.org/artprojectgroup/).
+Remember that you can find more [plugins for WordPress](https://artprojectgroup.com/wordpress-plugins) and more [plugins for WooCommerce](https://artprojectgroup.com/woocommerce-plugins) on [Art Project Group](https://artprojectgroup.com) and our profile on [WordPress](https://profiles.wordpress.org/artprojectgroup/).
 
 = GitHub =
 You can follow the development of this plugin on [Github](https://github.com/artprojectgroup/woocommerce-apg-sms-notifications).
@@ -108,7 +108,7 @@ You can follow the development of this plugin on [Github](https://github.com/art
  * Search **WC - APG SMS Notifications** in the search engine available on *Plugins -> Add New* and press *Install Now* button.
 2. Activate plugin through *Plugins* menu on WordPress Administration Panel.
 3. Set up plugin on *WooCommerce -> SMS Notifications* or through *Settings* button.
-4. Ready, now you can enjoy it, and if you like it and find it useful, make a [*donation*](https://artprojectgroup.es/tienda/donacion).
+4. Ready, now you can enjoy it, and if you like it and find it useful, make a [*donation*](https://artprojectgroup.com/shop/donation).
 
 == Frequently asked questions ==
 = How do you set it up? =
@@ -121,7 +121,7 @@ You should specify whether you want, or not, to receive SMS notifications for ea
 Finally, if desired, the messages to be sent by SMS must be customized.
 
 = Support =
-If you need help configuring or installing **WC - APG SMS Notifications**, **Art Project Group** offers its [**Technical Support**](https://artprojectgroup.es/tienda/soporte-tecnico) service.
+If you need help configuring or installing **WC - APG SMS Notifications**, **Art Project Group** offers its [**Technical Support**](https://artprojectgroup.com/shop/technical-support) service.
 
 *In any case **Art Project Group** does not provide any kind of free technical support.*
 
@@ -129,6 +129,8 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 1. Screenshot of WC - APG SMS Notifications.
 
 == Changelog ==
+= 3.5.1 =
+* The links to the website, the documentation, the donation and the support now open in the language of whoever is looking at the screen.
 = 3.5.0 =
 * Fixed the date of the %order_date% and %modified_date% variables, which left a deprecation warning in the log on every message.
 * Compatible with WordPress 7.2 and WooCommerce 11.2.1.
@@ -514,15 +516,15 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 * Small fixes.
 
 == Translations ==
-* *English*: by [**Art Project Group**](https://artprojectgroup.es/) (default language).
-* *Español*: por [**Art Project Group**](https://artprojectgroup.es/).
+* *English*: by [**Art Project Group**](https://artprojectgroup.com/) (default language).
+* *Español*: por [**Art Project Group**](https://artprojectgroup.com/).
 * *French*: pour ([**Studios Jurdan**](http://www.jurdan.biz)).
 
 == Support ==
-Since **WC - APG SMS Notifications** is totally free, **Art Project Group** only provides paid [**Technical Support**](https://artprojectgroup.es/tienda/soporte-tecnico) service. In any case **Art Project Group** does not provide any kind of free technical support.
+Since **WC - APG SMS Notifications** is totally free, **Art Project Group** only provides paid [**Technical Support**](https://artprojectgroup.com/shop/technical-support) service. In any case **Art Project Group** does not provide any kind of free technical support.
 
 == Donation ==
-Did you like and find useful **WC - APG SMS Notifications** on your website? We would appreciate a [small donation](https://artprojectgroup.es/tienda/donacion) that will help us to continue improving this plugin and create more plugins totally free for the entire WordPress community.
+Did you like and find useful **WC - APG SMS Notifications** on your website? We would appreciate a [small donation](https://artprojectgroup.com/shop/donation) that will help us to continue improving this plugin and create more plugins totally free for the entire WordPress community.
 
 == Thanks ==
 * To [Chirag Vora](https://profiles.wordpress.org/chirag740) for inspiring the creation of **WC - APG SMS Notifications**.

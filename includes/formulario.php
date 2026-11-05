@@ -18,7 +18,7 @@ global $apg_sms_settings, $apg_sms;
 	<h2>
 		<?php esc_html_e( 'APG SMS Notifications Options.', 'woocommerce-apg-sms-notifications' ); ?>
 	</h2>
-	<h3><a href="<?php echo esc_url( $apg_sms['plugin_url'] ); ?>" title="Art Project Group"><?php echo esc_html( $apg_sms['plugin'] ); ?></a></h3>
+	<h3><a href="<?php echo esc_url( apg_sms_enlace( 'plugin_url' ) ); ?>" title="Art Project Group"><?php echo esc_html( $apg_sms['plugin'] ); ?></a></h3>
 	<p>
 		<?php echo wp_kses_post( __( 'Add to WooCommerce the possibility to send <abbr title="Short Message Service" lang="en">SMS</abbr> notifications to the client each time you change the order status. Notifies the owner, if desired, when the store has a new order. You can also send customer notes.', 'woocommerce-apg-sms-notifications' ) ); ?>
 	</p>
@@ -26,7 +26,7 @@ global $apg_sms_settings, $apg_sms;
 	<form id="formulario" method="post" action="options.php">
 		<?php settings_fields( 'apg_sms_settings_group' ); ?>
 		<div class="cabecera">
-			<a href="<?php echo esc_url( $apg_sms['plugin_url'] ); ?>" title="<?php echo esc_attr( $apg_sms['plugin'] ); ?>" target="_blank">
+			<a href="<?php echo esc_url( apg_sms_enlace( 'plugin_url' ) ); ?>" title="<?php echo esc_attr( $apg_sms['plugin'] ); ?>" target="_blank">
 				<img src="<?php echo esc_url( plugins_url( 'assets/images/cabecera.jpg', DIRECCION_apg_sms ) ); ?>" class="imagen" alt="<?php echo esc_attr( $apg_sms['plugin'] ); ?>" />
 			</a>
 		</div>
