@@ -19,9 +19,8 @@ defined( 'ABSPATH' ) || exit;
  * @return array<string,string> Mapa identificador => nombre comercial.
  */
 function apg_sms_proveedores_disponibles() {
-	return [
+	$proveedores = [
 		'adlinks'          => 'Adlinks Labs',
-		'altiria'          => 'Altiria',
 		'bulkgate'         => 'BulkGate',
 		'bulksms'          => 'BulkSMS',
 		'clickatell'       => 'Clickatell',
@@ -41,12 +40,52 @@ function apg_sms_proveedores_disponibles() {
 		'smslane'          => 'SMS Lane ( Transactional SMS only )',
 		'solutions_infini' => 'Kaleyra (Solutions Infini)',
 		'springedge'       => 'Spring Edge',
-		'twilio'           => 'Twilio',
 		'twizo'            => 'Silverstreet (Twizo)',
 		'voipbuster'       => 'VoipBuster',
 		'voipbusterpro'    => 'VoipBusterPro',
 		'voipstunt'        => 'VoipStunt',
 	];
+
+	// Las pasarelas que cumplen el contrato APG_SMS_Gateway (las migradas y las de terceros).
+	foreach ( APG_SMS_Gateways::by_channel( 'sms' ) as $id => $pasarela ) {
+		$proveedores[ $id ] = $pasarela->get_name();
+	}
+
+	return $proveedores;
+}
+
+/**
+ * Pasarelas de un canal que no es SMS, para su selector.
+ *
+ * @param string $canal whatsapp o telegram.
+ * @return array<string,string> Mapa identificador => nombre.
+ */
+function apg_sms_pasarelas_del_canal( $canal ) {
+	$pasarelas = [];
+	foreach ( APG_SMS_Gateways::by_channel( $canal ) as $id => $pasarela ) {
+		$pasarelas[ $id ] = $pasarela->get_name();
+	}
+
+	return $pasarelas;
+}
+
+/**
+ * Campos declarados por las pasarelas del contrato, de todos los canales.
+ *
+ * @return array<string,array<string,array<string,mixed>>> Mapa pasarela => campo => definicion.
+ */
+function apg_sms_campos_del_contrato() {
+	$campos = [];
+	foreach ( APG_SMS_Gateways::all() as $id => $pasarela ) {
+		foreach ( (array) $pasarela->get_fields() as $clave => $campo ) {
+			if ( ! is_string( $clave ) || ! preg_match( '/^[a-z0-9_]+$/', $clave ) || ! is_array( $campo ) || empty( $campo['label'] ) ) { // Campo mal declarado: se ignora.
+				continue;
+			}
+			$campos[ $id ][ $clave ] = wp_parse_args( $campo, [ 'type' => 'text', 'options' => [], 'description' => '' ] );
+		}
+	}
+
+	return $campos;
 }
 
 /**
@@ -55,15 +94,11 @@ function apg_sms_proveedores_disponibles() {
  * @return array<string,array<string,string>> Mapa proveedor => campos.
  */
 function apg_sms_campos_de_cada_proveedor() {
-	return [
+	$campos = [
 		'adlinks'          => [
 			'usuario_adlinks'       => __( 'authentication key', 'woocommerce-apg-sms-notifications' ),
 			'ruta_adlinks'          => __( 'route', 'woocommerce-apg-sms-notifications' ),
 			'identificador_adlinks' => __( 'sender ID', 'woocommerce-apg-sms-notifications' ),
-		],
-		'altiria'          => [
-			'usuario_altiria'    => __( 'username', 'woocommerce-apg-sms-notifications' ),
-			'contrasena_altiria' => __( 'password', 'woocommerce-apg-sms-notifications' ),
 		],
 		'bulkgate'         => [
 			'usuario_bulkgate'       => __( 'application ID', 'woocommerce-apg-sms-notifications' ),
@@ -158,11 +193,6 @@ function apg_sms_campos_de_cada_proveedor() {
 			'clave_springedge'         => __( 'key', 'woocommerce-apg-sms-notifications' ),
 			'identificador_springedge' => __( 'sender ID', 'woocommerce-apg-sms-notifications' ),
 		],
-		'twilio'           => [
-			'clave_twilio'         => __( 'account Sid', 'woocommerce-apg-sms-notifications' ),
-			'identificador_twilio' => __( 'authentication Token', 'woocommerce-apg-sms-notifications' ),
-			'telefono_twilio'      => __( 'mobile number', 'woocommerce-apg-sms-notifications' ),
-		],
 		'twizo'            => [
 			'clave_twizo'         => __( 'key', 'woocommerce-apg-sms-notifications' ),
 			'identificador_twizo' => __( 'sender ID', 'woocommerce-apg-sms-notifications' ),
@@ -181,6 +211,12 @@ function apg_sms_campos_de_cada_proveedor() {
 			'contrasena_voipstunt' => __( 'password', 'woocommerce-apg-sms-notifications' ),
 		],
 	];
+
+	foreach ( apg_sms_campos_del_contrato() as $id => $campos_de_pasarela ) {
+		$campos[ $id ] = wp_list_pluck( $campos_de_pasarela, 'label' );
+	}
+
+	return $campos;
 }
 
 /**
@@ -194,7 +230,7 @@ function apg_sms_campos_de_cada_proveedor() {
  * @return array<string,array<string|int,string>> Mapa campo => opciones.
  */
 function apg_sms_opciones_de_cada_campo() {
-	return [
+	$opciones = [
 		'ruta_adlinks'     => [
 			1 => 1,
 			4 => 4,
@@ -228,7 +264,27 @@ function apg_sms_opciones_de_cada_campo() {
 			1 => __( 'Yes', 'woocommerce-apg-sms-notifications' ),
 			0 => __( 'No', 'woocommerce-apg-sms-notifications' ),
 		],
+		'prefijo'          => [
+			'e164' => __( 'Normalize to international format (E.164)', 'woocommerce-apg-sms-notifications' ),
+			'no'   => __( 'Send the number as the customer typed it', 'woocommerce-apg-sms-notifications' ),
+		],
+		'servicio_whatsapp' => apg_sms_pasarelas_del_canal( 'whatsapp' ),
+		'modo_whatsapp'     => [
+			'ademas'    => __( 'In addition to the SMS', 'woocommerce-apg-sms-notifications' ),
+			'sustituye' => __( 'Instead of the SMS, falling back to SMS if WhatsApp fails', 'woocommerce-apg-sms-notifications' ),
+		],
+		'servicio_telegram' => apg_sms_pasarelas_del_canal( 'telegram' ),
 	];
+
+	foreach ( apg_sms_campos_del_contrato() as $campos_de_pasarela ) {
+		foreach ( $campos_de_pasarela as $clave => $campo ) {
+			if ( 'select' === $campo['type'] && is_array( $campo['options'] ) && $campo['options'] ) {
+				$opciones[ $clave ] = $campo['options'];
+			}
+		}
+	}
+
+	return $opciones;
 }
 
 /**
@@ -237,12 +293,56 @@ function apg_sms_opciones_de_cada_campo() {
  * @return array<int,string> Lista de campos.
  */
 function apg_sms_campos_de_verificacion() {
-	return [
+	$campos = [
 		'short_sendsms',
 		'gdpr_sendsms',
 		'dlt_moplet',
 		'dlt_msg91',
 	];
+
+	foreach ( apg_sms_campos_del_contrato() as $campos_de_pasarela ) {
+		foreach ( $campos_de_pasarela as $clave => $campo ) {
+			if ( 'checkbox' === $campo['type'] ) {
+				$campos[] = $clave;
+			}
+		}
+	}
+
+	return $campos;
+}
+
+/**
+ * Campos de pasarela que se pintan como contrasena.
+ *
+ * @return array<int,string> Lista de campos.
+ */
+function apg_sms_campos_de_contrasena() {
+	$campos = [];
+	foreach ( apg_sms_campos_del_contrato() as $campos_de_pasarela ) {
+		foreach ( $campos_de_pasarela as $clave => $campo ) {
+			if ( 'password' === $campo['type'] ) {
+				$campos[] = $clave;
+			}
+		}
+	}
+
+	return $campos;
+}
+
+/**
+ * Descripcion de un campo de pasarela del contrato, si la declara.
+ *
+ * @param string $clave Clave del campo.
+ * @return string Descripcion o cadena vacia.
+ */
+function apg_sms_descripcion_de_campo( $clave ) {
+	foreach ( apg_sms_campos_del_contrato() as $campos_de_pasarela ) {
+		if ( isset( $campos_de_pasarela[ $clave ] ) ) {
+			return (string) $campos_de_pasarela[ $clave ]['description'];
+		}
+	}
+
+	return '';
 }
 
 /**
@@ -292,7 +392,7 @@ function apg_sms_claves_de_proveedores() {
 function apg_sms_completa_ajustes( $ajustes ) {
 	$claves = array_merge(
 		apg_sms_claves_de_proveedores(),
-		[ 'servicio', 'telefono', 'campo_envio', 'variables', 'retardo', 'temporizador', 'campo_debug' ]
+		[ 'servicio', 'telefono', 'campo_envio', 'variables', 'retardo', 'temporizador', 'campo_debug', 'prefijo', 'servicio_whatsapp', 'modo_whatsapp', 'servicio_telegram', 'chat_telegram' ]
 	);
 
 	return array_merge( array_fill_keys( $claves, '' ), (array) $ajustes );
@@ -379,7 +479,27 @@ function apg_sms_sanea_ajustes( $ajustes ) {
 		} elseif ( isset( $opciones[ $clave ] ) ) { // Solo valores ofrecidos en el desplegable.
 			$validos            = array_map( 'strval', array_keys( $opciones[ $clave ] ) );
 			$saneados[ $clave ] = in_array( $valor, $validos, true ) ? $valor : (string) reset( $validos );
-		} elseif ( in_array( $clave, $verificacion, true ) || in_array( $clave, [ 'notificacion', 'internacional', 'envio', 'productos', 'debug' ], true ) ) { // Casillas.
+		} elseif ( preg_match( '/^whatsapp_(plantilla|idioma|parametros)_(.+)$/', $clave, $whatsapp ) ) { // Plantilla de WhatsApp de cada mensaje.
+			if ( ! in_array( $whatsapp[2], $textos, true ) ) { // Solo mensajes y estados que existen.
+				continue;
+			}
+			if ( 'plantilla' === $whatsapp[1] ) { // Meta solo admite minusculas, numeros y guion bajo.
+				$saneados[ $clave ] = substr( preg_replace( '/[^a-z0-9_]/', '', strtolower( $valor ) ), 0, 512 );
+			} elseif ( 'idioma' === $whatsapp[1] ) { // es, en_US, pt_BR...
+				$valor              = trim( $valor );
+				$saneados[ $clave ] = preg_match( '/^[a-z]{2,3}(_[A-Za-z]{2,4})?$/', $valor ) ? $valor : '';
+			} else { // Un parametro por linea, con variables.
+				$saneados[ $clave ] = sanitize_textarea_field( $valor );
+			}
+		} elseif ( 'chat_telegram' === $clave ) { // Identificadores de chat separados por |.
+			$chats              = array_filter(
+				array_map( 'trim', explode( '|', $valor ) ),
+				function ( $chat ) {
+					return (bool) preg_match( '/^-?\d{1,20}$/', $chat );
+				}
+			);
+			$saneados[ $clave ] = implode( '|', $chats );
+		} elseif ( in_array( $clave, $verificacion, true ) || in_array( $clave, [ 'notificacion', 'internacional', 'envio', 'productos', 'debug', 'red', 'whatsapp', 'telegram', 'clientes_telegram' ], true ) ) { // Casillas.
 			$saneados[ $clave ] = ( '1' === $valor ) ? '1' : '';
 		} elseif ( in_array( $clave, [ 'retardo', 'temporizador' ], true ) ) { // Minutos y horas.
 			$saneados[ $clave ] = ( '' === trim( $valor ) ) ? '' : (string) absint( $valor );

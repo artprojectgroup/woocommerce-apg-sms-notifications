@@ -95,7 +95,9 @@ function apg_sms_campos_de_proveedores( $listado_de_proveedores, $campos_de_prov
 			$campo_label      = ucfirst( $campo );
 			// translators: 1: Field label, 2: Provider name.
 			$tooltip_cuenta = sprintf( esc_attr__( 'The %1$s for your account in %2$s', 'woocommerce-apg-sms-notifications' ), $campo, $proveedor );
-			$tooltip_cuenta = esc_attr( $tooltip_cuenta );
+			$descripcion    = apg_sms_descripcion_de_campo( $valor_campo ); // Las pasarelas del contrato pueden explicar su campo
+			$tooltip_cuenta = esc_attr( '' !== $descripcion ? $descripcion : $tooltip_cuenta );
+			$tipo_de_campo  = in_array( $valor_campo, apg_sms_campos_de_contrasena(), true ) ? 'password' : 'text';
 			if ( array_key_exists( $valor_campo, $opciones_de_proveedores ) ) { // Campo select
 				echo '
   <tr valign="top" class="' . esc_attr( $valor_attr ) . '"><!-- ' . esc_html( $proveedor_esc ) . ' -->
@@ -125,7 +127,7 @@ function apg_sms_campos_de_proveedores( $listado_de_proveedores, $campos_de_prov
   <tr valign="top" class="' . esc_attr( $valor_attr ) . '"><!-- ' . esc_html( $proveedor_esc ) . ' -->
 	<th scope="row" class="titledesc"> <label for="apg_sms_settings[' . esc_attr( $valor_campo_attr ) . ']">' . esc_html( $campo_label ) . ':' . '
 	  <span class="woocommerce-help-tip" data-tip="' . esc_attr( $tooltip_cuenta ) . '"></span></label></th>
-	<td class="forminp forminp-number"><input type="text" id="apg_sms_settings[' . esc_attr( $valor_campo_attr ) . ']" name="apg_sms_settings[' . esc_attr( $valor_campo_attr ) . ']" size="50" value="' . ( isset( $apg_sms_settings[ $valor_campo ] ) ? esc_attr( $apg_sms_settings[ $valor_campo ] ) : '' ) . '" tabindex="' . esc_attr( $tab++ ) . '" /></td>
+	<td class="forminp forminp-number"><input type="' . esc_attr( $tipo_de_campo ) . '" autocomplete="off" id="apg_sms_settings[' . esc_attr( $valor_campo_attr ) . ']" name="apg_sms_settings[' . esc_attr( $valor_campo_attr ) . ']" size="50" value="' . ( isset( $apg_sms_settings[ $valor_campo ] ) ? esc_attr( $apg_sms_settings[ $valor_campo ] ) : '' ) . '" tabindex="' . esc_attr( $tab++ ) . '" /></td>
   </tr>
 				';
 			}
@@ -293,4 +295,32 @@ function apg_sms_campo_de_mensaje_personalizado( $campo, $campo_cliente, $listad
             <td class="forminp forminp-number"><input type="text" id="apg_sms_settings[dlt_' . esc_attr( $campo_attr ) . ']" name="apg_sms_settings[dlt_' . esc_attr( $campo_attr ) . ']" size="50" value="' . esc_attr( $texto_dlt ) . '" tabindex="' . esc_attr( $tab++ ) . '"/>
             </td>
         </tr>';
+}
+
+/**
+ * Pinta la plantilla de WhatsApp de un mensaje: nombre, idioma y un parametro por linea.
+ *
+ * @param string $clave    Clave del mensaje (mensaje_recibido, un estado personalizado...).
+ * @param string $etiqueta Nombre del mensaje.
+ * @return void
+ */
+function apg_sms_campo_de_plantilla_whatsapp( $clave, $etiqueta ) {
+	global $apg_sms_settings, $tab;
+
+	$plantilla  = isset( $apg_sms_settings[ 'whatsapp_plantilla_' . $clave ] ) ? $apg_sms_settings[ 'whatsapp_plantilla_' . $clave ] : '';
+	$idioma     = isset( $apg_sms_settings[ 'whatsapp_idioma_' . $clave ] ) ? $apg_sms_settings[ 'whatsapp_idioma_' . $clave ] : '';
+	$parametros = isset( $apg_sms_settings[ 'whatsapp_parametros_' . $clave ] ) ? $apg_sms_settings[ 'whatsapp_parametros_' . $clave ] : '';
+	?>
+	<tr valign="top" class="apg-canal-whatsapp">
+		<th scope="row" class="titledesc">
+			<label for="apg_sms_settings[whatsapp_plantilla_<?php echo esc_attr( $clave ); ?>]"><?php echo esc_html( $etiqueta ); ?>:</label>
+		</th>
+		<td class="forminp">
+			<input type="text" class="regular-text" id="apg_sms_settings[whatsapp_plantilla_<?php echo esc_attr( $clave ); ?>]" name="apg_sms_settings[whatsapp_plantilla_<?php echo esc_attr( $clave ); ?>]" value="<?php echo esc_attr( $plantilla ); ?>" placeholder="<?php esc_attr_e( 'template name', 'woocommerce-apg-sms-notifications' ); ?>" aria-label="<?php esc_attr_e( 'Template name', 'woocommerce-apg-sms-notifications' ); ?>" tabindex="<?php echo esc_attr( $tab++ ); ?>" />
+			<input type="text" class="small-text" name="apg_sms_settings[whatsapp_idioma_<?php echo esc_attr( $clave ); ?>]" value="<?php echo esc_attr( $idioma ); ?>" placeholder="es" aria-label="<?php esc_attr_e( 'Template language', 'woocommerce-apg-sms-notifications' ); ?>" tabindex="<?php echo esc_attr( $tab++ ); ?>" />
+			<br />
+			<textarea name="apg_sms_settings[whatsapp_parametros_<?php echo esc_attr( $clave ); ?>]" cols="50" rows="3" placeholder="%billing_first_name%&#10;%id%" aria-label="<?php esc_attr_e( 'Template parameters, one per line', 'woocommerce-apg-sms-notifications' ); ?>" tabindex="<?php echo esc_attr( $tab++ ); ?>"><?php echo esc_textarea( $parametros ); ?></textarea>
+		</td>
+	</tr>
+	<?php
 }

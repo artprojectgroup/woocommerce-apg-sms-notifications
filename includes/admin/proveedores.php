@@ -41,19 +41,14 @@ function apg_sms_oculta_credenciales( $datos ) {
 }
 
 /**
- * Envia un SMS segun el proveedor configurado.
+ * Clave del mensaje que corresponde a un estado: mensaje_recibido, mensaje_pedido (el del dueño),
+ * mensaje_nota o, en los estados personalizados, el propio estado.
  *
- * @param array<string,mixed> $apg_sms_settings Ajustes del plugin.
- * @param string              $telefono         Numero de destino.
- * @param string              $mensaje          Mensaje a enviar.
- * @param string              $estado           Estado del pedido.
- * @param bool                $propietario      Si es mensaje al propietario.
- * @return void
+ * @param string $estado      Estado del pedido o clave del mensaje.
+ * @param bool   $propietario Si es mensaje al propietario.
+ * @return string
  */
-function apg_sms_envia_sms( $apg_sms_settings, $telefono, $mensaje, $estado, $propietario = false ) {
-    $apg_sms_settings   = apg_sms_completa_ajustes( $apg_sms_settings ); // Cada proveedor lee sus propias claves: evita avisos si aun no estan configuradas
-
-    // Gestiona los estados
+function apg_sms_clave_de_mensaje( $estado, $propietario = false ) {
 	switch ( $estado ) {
 		case "on-hold":
             $estado    = ( $propietario ) ? "mensaje_pedido" : "mensaje_recibido";
@@ -85,10 +80,56 @@ function apg_sms_envia_sms( $apg_sms_settings, $telefono, $mensaje, $estado, $pr
             break;
     }
 
-    // Gestiona los proveedores
-    $respuesta  = null; // Queda a null si el servicio configurado ya no existe
+	return (string) $estado;
+}
 
-	switch ( $apg_sms_settings[ 'servicio' ] ) {
+/**
+ * Envia un SMS segun el proveedor configurado.
+ *
+ * @param array<string,mixed> $apg_sms_settings Ajustes del plugin.
+ * @param string              $telefono         Numero de destino.
+ * @param string              $mensaje          Mensaje a enviar.
+ * @param string              $estado           Estado del pedido.
+ * @param bool                $propietario      Si es mensaje al propietario.
+ * @param array<string,mixed> $contexto         Datos del envio para las pasarelas del contrato (desde 4.0.0).
+ * @return true|WP_Error|null True si la pasarela lo acepta, WP_Error normalizado si no, null si no hay pasarela.
+ */
+function apg_sms_envia_sms( $apg_sms_settings, $telefono, $mensaje, $estado, $propietario = false, $contexto = [] ) {
+    $apg_sms_settings   = apg_sms_completa_ajustes( $apg_sms_settings ); // Cada proveedor lee sus propias claves: evita avisos si aun no estan configuradas
+	$estado             = apg_sms_clave_de_mensaje( $estado, $propietario );
+	$contexto           = wp_parse_args( (array) $contexto, [ 'order' => null, 'message_key' => $estado, 'owner' => (bool) $propietario ] );
+
+	return apg_sms_envia_por( $apg_sms_settings[ 'servicio' ], $apg_sms_settings, $telefono, $mensaje, $estado, $contexto );
+}
+
+/**
+ * Envia un mensaje por una pasarela concreta: las del contrato por su metodo send() y las antiguas
+ * por su caso del switch. Deja el resultado normalizado, lo registra si falla y manda el informe
+ * de depuracion.
+ *
+ * @param string              $servicio         Identificador de la pasarela.
+ * @param array<string,mixed> $apg_sms_settings Ajustes completos.
+ * @param string              $telefono         Destinatario.
+ * @param string              $mensaje          Mensaje.
+ * @param string              $estado           Clave del mensaje.
+ * @param array<string,mixed> $contexto         Datos del envio.
+ * @return true|WP_Error|null
+ */
+function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $estado, $contexto ) {
+    $respuesta  = null; // Queda a null si el servicio configurado ya no existe
+	$resultado  = null;
+
+	$pasarela = APG_SMS_Gateways::get( $servicio );
+	if ( $pasarela ) { // Pasarela que cumple el contrato
+		$resultado = $pasarela->send( $telefono, $mensaje, $apg_sms_settings, $contexto );
+		if ( ! is_wp_error( $resultado ) && true !== $resultado ) { // Una pasarela de terceros que no cumple con lo que devuelve
+			$resultado = new WP_Error( APG_SMS_Gateway::ERROR_REJECTED, __( 'The gateway did not accept the message.', 'woocommerce-apg-sms-notifications' ), [ 'gateway' => $servicio ] );
+		}
+		$respuesta = $resultado;
+		$servicio  = ''; // No entra en el switch
+	}
+
+	switch ( $servicio ) {
 		case "adlinks":
  			$url						= add_query_arg( [
  				'authkey'					=> $apg_sms_settings[ 'usuario_adlinks' ],
@@ -100,18 +141,6 @@ function apg_sms_envia_sms( $apg_sms_settings, $telefono, $mensaje, $estado, $pr
  			], 'http://adlinks.websmsc.com/api/sendhttp.php' ); // No es HTTPS a proposito: el certificado del host esta caducado desde 2021-01-09 (y es de otro dominio, CN=www.walkover.in), asi que wp_remote_get() lo rechazaria. Comprobado el 2026-09-17.
             
  			$respuesta					= wp_remote_get( $url );
-            
-			break;
-		case "altiria":
-            $url                        = add_query_arg( [
- 				'cmd'                      => 'sendsms',
- 				'login'                    => $apg_sms_settings[ 'usuario_altiria' ],
- 				'passwd'                   => $apg_sms_settings[ 'contrasena_altiria' ],
- 				'dest'                     => $telefono,
- 				'msg'                      => apg_sms_codifica_el_mensaje( $mensaje ),
- 			], 'https://www.altiria.net/api/http' ); // Certificado valido comprobado el 2026-09-17.
-            
- 			$respuesta					= wp_remote_post( $url );
             
 			break;
 		case "bulkgate":
@@ -398,20 +427,6 @@ function apg_sms_envia_sms( $apg_sms_settings, $telefono, $mensaje, $estado, $pr
  			$respuesta					= wp_remote_get( $url );
             
 			break;			
-		case "twilio":
-			$argumentos[ 'headers' ]	= [
-				'Accept-Charset'			=> 'utf-8',
-				'Authorization'				=> 'Basic ' . base64_encode( $apg_sms_settings[ 'clave_twilio' ] . ":" . $apg_sms_settings[ 'identificador_twilio' ] ), // Autenticacion en la cabecera y no en la URL: asi el token no acaba en los registros de acceso ni en el historial de peticiones
-			];
-			$argumentos[ 'body' ]		= [ 
-				'To' 						=> $telefono,
-				'From' 						=> $apg_sms_settings[ 'telefono_twilio' ],
-				'Body' 						=> $mensaje,
-            ];
-            
-			$respuesta					= wp_remote_post( "https://api.twilio.com/2010-04-01/Accounts/" . rawurlencode( $apg_sms_settings[ 'clave_twilio' ] ) . "/Messages", $argumentos );
-            
-			break;
 		case "twizo":
 			$contenido					= json_encode( [
 				'recipients'				=> [ $telefono ],
@@ -469,15 +484,201 @@ function apg_sms_envia_sms( $apg_sms_settings, $telefono, $mensaje, $estado, $pr
 			break;
 	}
 
+	if ( null === $resultado && null !== $respuesta ) { // Pasarela antigua: solo se sabe si hubo respuesta.
+		$resultado = is_wp_error( $respuesta ) ? new WP_Error( APG_SMS_Gateway::ERROR_HTTP, $respuesta->get_error_message(), [ 'gateway' => $servicio ] ) : true;
+	}
+
+	apg_sms_registra_resultado( $resultado, $telefono, $pasarela ? $pasarela->get_id() : $servicio, $contexto );
+
     // Envía el correo con el informe
 	$destinatario   = isset( $apg_sms_settings[ 'campo_debug' ] ) ? sanitize_email( $apg_sms_settings[ 'campo_debug' ] ) : '';
 	if ( isset( $apg_sms_settings[ 'debug' ] ) && $apg_sms_settings[ 'debug' ] == "1" && is_email( $destinatario ) ) {
 		$correo	= __( 'Mobile number:', 'woocommerce-apg-sms-notifications' ) . "\r\n" . $telefono . "\r\n\r\n";
 		$correo	.= __( 'Message: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . $mensaje . "\r\n\r\n"; 
+        if ( ! empty( $contexto['template'] ) ) {
+            $correo	.= __( 'WhatsApp template: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . wp_json_encode( $contexto['template'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) . "\r\n\r\n";
+        }
         if ( isset( $argumentos ) ) {
             $correo	.= __( 'Arguments: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . wp_json_encode( apg_sms_oculta_credenciales( $argumentos ), JSON_PRETTY_PRINT );
         }
 		$correo	.= __( 'Gateway answer: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . wp_json_encode( is_wp_error( $respuesta ) ? $respuesta->get_error_message() : $respuesta, JSON_PRETTY_PRINT );
+		if ( is_wp_error( $resultado ) ) {
+			$correo	.= "\r\n\r\n" . __( 'Result: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . $resultado->get_error_code() . ': ' . $resultado->get_error_message();
+		}
 		wp_mail( $destinatario, 'WC - APG SMS Notifications', $correo, [ 'Content-Type: text/plain; charset=UTF-8' ] ); 
+	}
+
+	return $resultado;
+}
+
+/**
+ * Deja constancia de un envio: accion apg_sms_message_sent para terceros y, si falla, una linea en
+ * el registro de WooCommerce (Estado > Registros, origen woocommerce-apg-sms-notifications). El
+ * numero va enmascarado: el registro no es sitio para datos personales.
+ *
+ * @param true|WP_Error|null  $resultado Resultado normalizado.
+ * @param string              $telefono  Destinatario.
+ * @param string              $servicio  Pasarela.
+ * @param array<string,mixed> $contexto  Datos del envio.
+ * @return void
+ */
+function apg_sms_registra_resultado( $resultado, $telefono, $servicio, $contexto ) {
+	/**
+	 * Se dispara despues de cada envio.
+	 *
+	 * @param true|WP_Error|null  $resultado True si la pasarela lo acepto, WP_Error normalizado si no.
+	 * @param string              $telefono  Destinatario.
+	 * @param string              $servicio  Pasarela.
+	 * @param array<string,mixed> $contexto  Datos del envio (order, message_key, owner, template).
+	 */
+	do_action( 'apg_sms_message_sent', $resultado, $telefono, $servicio, $contexto );
+
+	if ( ! is_wp_error( $resultado ) || ! function_exists( 'wc_get_logger' ) ) {
+		return;
+	}
+
+	$destino = (string) $telefono;
+	$destino = ( strlen( $destino ) > 4 ) ? str_repeat( '*', strlen( $destino ) - 4 ) . substr( $destino, -4 ) : '****';
+	$pedido  = ( isset( $contexto['order'] ) && is_a( $contexto['order'], 'WC_Order' ) ) ? '[WC Order #' . $contexto['order']->get_order_number() . '] ' : '';
+
+	wc_get_logger()->error(
+		$pedido . sprintf( '%s → %s: %s (%s)', $servicio, $destino, $resultado->get_error_message(), $resultado->get_error_code() ),
+		[ 'source' => 'woocommerce-apg-sms-notifications' ]
+	);
+}
+
+/**
+ * Pasarela elegida para un canal que no es SMS: la de los ajustes o, si no, la primera registrada.
+ *
+ * @param array<string,mixed> $ajustes Ajustes.
+ * @param string              $canal   whatsapp o telegram.
+ * @return APG_SMS_Gateway|null
+ */
+function apg_sms_pasarela_del_canal( $ajustes, $canal ) {
+	$pasarelas = APG_SMS_Gateways::by_channel( $canal );
+	$elegida   = isset( $ajustes[ 'servicio_' . $canal ] ) ? $ajustes[ 'servicio_' . $canal ] : '';
+
+	return isset( $pasarelas[ $elegida ] ) ? $pasarelas[ $elegida ] : ( $pasarelas ? reset( $pasarelas ) : null );
+}
+
+/**
+ * Plantilla de WhatsApp de un mensaje, con los parametros ya resueltos.
+ *
+ * @param array<string,mixed> $ajustes Ajustes.
+ * @param string              $clave   Clave del mensaje.
+ * @param array<string,mixed> $contexto Datos del envio (order, variables, note).
+ * @return array<string,mixed>|null [ name, language, parameters ] o null si el mensaje no tiene plantilla.
+ */
+function apg_sms_plantilla_whatsapp( $ajustes, $clave, $contexto ) {
+	$nombre = isset( $ajustes[ 'whatsapp_plantilla_' . $clave ] ) ? (string) $ajustes[ 'whatsapp_plantilla_' . $clave ] : '';
+	$idioma = isset( $ajustes[ 'whatsapp_idioma_' . $clave ] ) ? (string) $ajustes[ 'whatsapp_idioma_' . $clave ] : '';
+	if ( '' === $nombre || '' === $idioma ) {
+		return null;
+	}
+
+	$lineas     = isset( $ajustes[ 'whatsapp_parametros_' . $clave ] ) ? preg_split( '/\r\n|\r|\n/', (string) $ajustes[ 'whatsapp_parametros_' . $clave ] ) : [];
+	$parametros = [];
+	foreach ( $lineas as $linea ) {
+		if ( '' === trim( $linea ) ) { // Las lineas vacias no son parametros: {{1}}, {{2}}... van seguidos.
+			continue;
+		}
+		$parametros[] = ( isset( $contexto['order'] ) && $contexto['order'] ) ? apg_sms_sustituye_variables( $linea, $contexto['order'], isset( $contexto['variables'] ) ? $contexto['variables'] : '', isset( $contexto['note'] ) ? $contexto['note'] : '' ) : $linea;
+	}
+
+	/**
+	 * Permite ajustar la plantilla de WhatsApp antes de enviarla.
+	 *
+	 * @param array<string,mixed> $plantilla [ name, language, parameters ].
+	 * @param string              $clave     Clave del mensaje.
+	 * @param array<string,mixed> $contexto  Datos del envio.
+	 */
+	return apply_filters( 'apg_sms_whatsapp_template', [ 'name' => $nombre, 'language' => $idioma, 'parameters' => $parametros ], $clave, $contexto );
+}
+
+/**
+ * Pasa un numero ya formateado para una pasarela al formato de otra.
+ *
+ * @param string $telefono Numero.
+ * @param string $servicio Pasarela de destino.
+ * @return string
+ */
+function apg_sms_telefono_para( $telefono, $servicio ) {
+	$telefono = trim( (string) $telefono );
+	$digitos  = preg_replace( '/\D/', '', $telefono );
+	if ( 0 !== strpos( $telefono, '+' ) && 0 === strpos( $digitos, '00' ) ) {
+		$digitos = substr( $digitos, 2 );
+	}
+
+	return apg_sms_formatea_telefono( '+' . $digitos, apg_sms_formato_de_telefono( $servicio ) );
+}
+
+/**
+ * Envia un mensaje por todos los canales activos a un telefono: WhatsApp (ademas del SMS, o en su
+ * lugar con el SMS como respaldo si falla o si ese mensaje no tiene plantilla) y SMS.
+ *
+ * @param array<string,mixed> $ajustes     Ajustes.
+ * @param string              $telefono    Destinatario, formateado para la pasarela SMS.
+ * @param string              $mensaje     Mensaje.
+ * @param string              $estado      Estado del pedido o clave del mensaje.
+ * @param bool                $propietario Si es mensaje al propietario.
+ * @param array<string,mixed> $contexto    order, variables, note.
+ * @return void
+ */
+function apg_sms_envia( $ajustes, $telefono, $mensaje, $estado, $propietario = false, $contexto = [] ) {
+	$ajustes  = apg_sms_completa_ajustes( $ajustes );
+	$clave    = apg_sms_clave_de_mensaje( $estado, $propietario );
+	$contexto = wp_parse_args( (array) $contexto, [ 'order' => null, 'message_key' => $clave, 'owner' => (bool) $propietario ] );
+	$sms      = true;
+
+	if ( ! empty( $ajustes[ 'whatsapp' ] ) && '' !== (string) $telefono ) {
+		$pasarela = apg_sms_pasarela_del_canal( $ajustes, 'whatsapp' );
+		if ( $pasarela ) {
+			$plantilla = $pasarela->uses_templates() ? apg_sms_plantilla_whatsapp( $ajustes, $clave, $contexto ) : null;
+			if ( $plantilla || ! $pasarela->uses_templates() ) {
+				$resultado = apg_sms_envia_por( $pasarela->get_id(), $ajustes, apg_sms_telefono_para( $telefono, $pasarela->get_id() ), $mensaje, $clave, array_merge( $contexto, [ 'template' => $plantilla ] ) );
+				$sms       = ( 'sustituye' !== $ajustes[ 'modo_whatsapp' ] ) || is_wp_error( $resultado ); // Respaldo por SMS si WhatsApp falla
+			}
+		}
+	}
+
+	if ( $sms && '' !== (string) $ajustes[ 'servicio' ] ) {
+		apg_sms_envia_sms( $ajustes, $telefono, $mensaje, $estado, $propietario, $contexto );
+	}
+}
+
+/**
+ * Envia un mensaje por Telegram: al dueño (los chats de los ajustes) o al cliente (el chat que
+ * vinculo a su pedido o a su cuenta).
+ *
+ * @param array<string,mixed> $ajustes     Ajustes.
+ * @param string              $mensaje     Mensaje.
+ * @param string              $estado      Estado del pedido o clave del mensaje.
+ * @param bool                $propietario Si es mensaje al propietario.
+ * @param WC_Order|null       $pedido      Pedido.
+ * @return void
+ */
+function apg_sms_envia_telegram( $ajustes, $mensaje, $estado, $propietario, $pedido ) {
+	$ajustes = apg_sms_completa_ajustes( $ajustes );
+	if ( empty( $ajustes[ 'telegram' ] ) || '' === trim( (string) $mensaje ) ) {
+		return;
+	}
+	$pasarela = apg_sms_pasarela_del_canal( $ajustes, 'telegram' );
+	if ( ! $pasarela ) {
+		return;
+	}
+
+	$chats = [];
+	if ( $propietario ) {
+		$chats = array_filter( explode( '|', (string) $ajustes[ 'chat_telegram' ] ) );
+	} elseif ( $pedido && ! empty( $ajustes[ 'clientes_telegram' ] ) ) {
+		$chat = apg_sms_chat_telegram_del_pedido( $pedido );
+		if ( $chat ) {
+			$chats = [ $chat ];
+		}
+	}
+
+	$clave = apg_sms_clave_de_mensaje( $estado, $propietario );
+	foreach ( $chats as $chat ) {
+		apg_sms_envia_por( $pasarela->get_id(), $ajustes, $chat, $mensaje, $clave, [ 'order' => $pedido, 'message_key' => $clave, 'owner' => (bool) $propietario ] );
 	}
 }

@@ -35,6 +35,9 @@ class APG_SMS_Help {
 		$screen->remove_help_tabs();
 
 		foreach ( self::get_panels() as $id => $panel ) {
+			if ( 'network' === $id && ! is_multisite() ) { // Fuera de una red no hay nada que heredar.
+				continue;
+			}
 			$screen->add_help_tab(
 				array(
 					'id'      => 'apg_sms_help_' . $id,
@@ -94,6 +97,15 @@ class APG_SMS_Help {
 					__( 'The plugin does not send the messages itself: it hands them to the SMS gateway you hire, and that gateway charges you for them. Nothing goes out until this part is filled in.', 'woocommerce-apg-sms-notifications' ),
 					__( 'SMS gateway', 'woocommerce-apg-sms-notifications' )       => __( 'which company sends your messages. Pick it and the screen asks for exactly what that one needs, which is usually a user and a password, or a key. No two gateways ask for the same thing.', 'woocommerce-apg-sms-notifications' ),
 					__( 'Your mobile number', 'woocommerce-apg-sms-notifications' ) => __( 'the number where you want to be told about the shop, the one registered with your gateway. You can put several, separated by a vertical bar: 600000000|611111111.', 'woocommerce-apg-sms-notifications' ),
+					__( 'Your own gateway', 'woocommerce-apg-sms-notifications' )   => __( 'if yours is not on the list, a developer can add it without touching the plugin: the plugin folder includes a documented example gateway in ejemplos/apg-sms-pasarela-de-ejemplo.php.', 'woocommerce-apg-sms-notifications' ),
+				),
+			),
+
+			'network'   => array(
+				'title' => __( 'Network', 'woocommerce-apg-sms-notifications' ),
+				'items' => array(
+					__( 'Only in a multisite network. Each site keeps its own settings, and the network can have a set of its own in Network Admin > Settings > SMS Notifications.', 'woocommerce-apg-sms-notifications' ),
+					__( 'Use the network settings', 'woocommerce-apg-sms-notifications' ) => __( 'this site sends with the network settings and its own are kept aside, untouched. A site with no settings of its own uses the network ones until you save it with this box unticked.', 'woocommerce-apg-sms-notifications' ),
 				),
 			),
 
@@ -102,7 +114,8 @@ class APG_SMS_Help {
 				'items' => array(
 					__( 'Whether you are told about the shop, and which of your customer\'s numbers is used.', 'woocommerce-apg-sms-notifications' ),
 					__( 'New order notification', 'woocommerce-apg-sms-notifications' )  => __( 'sends you an SMS the moment an order comes in, to the number above.', 'woocommerce-apg-sms-notifications' ),
-					__( 'Send international SMS?', 'woocommerce-apg-sms-notifications' ) => __( 'adds the country prefix to the customer\'s number so the gateway accepts it. You need it as soon as you sell outside your own country, and some gateways need it always.', 'woocommerce-apg-sms-notifications' ),
+					__( 'Send international SMS?', 'woocommerce-apg-sms-notifications' ) => __( 'writes also to customers whose billing country is not the one of your shop. Leave it unticked and they get no message, which keeps international rates off your bill.', 'woocommerce-apg-sms-notifications' ),
+					__( 'Phone number format', 'woocommerce-apg-sms-notifications' )     => __( 'the international format adds the country code of the billing country, or of your shop, to national numbers, takes away the leading 0 and leaves alone the numbers already written with + or 00. Choose to send the number as it was typed only if your gateway asks for it that way.', 'woocommerce-apg-sms-notifications' ),
 					__( 'Send SMS to shipping mobile?', 'woocommerce-apg-sms-notifications' ) => __( 'writes to the number on the shipping address as well, and only when it is not the same as the billing one, so nobody gets the message twice. Useful for presents and for deliveries to a third party.', 'woocommerce-apg-sms-notifications' ),
 					__( 'Shipping mobile field', 'woocommerce-apg-sms-notifications' )   => __( 'which field of the order holds that number. It only matters with the box above ticked, and the list shows the fields your shop actually has.', 'woocommerce-apg-sms-notifications' ),
 				),
@@ -128,11 +141,32 @@ class APG_SMS_Help {
 				),
 			),
 
+			'whatsapp'  => array(
+				'title' => __( 'WhatsApp', 'woocommerce-apg-sms-notifications' ),
+				'items' => array(
+					__( 'WhatsApp only lets a business write first with templates approved by Meta. Create one per message in WhatsApp Manager, in the Utility category, and fill in here its name, its language and its parameters.', 'woocommerce-apg-sms-notifications' ),
+					__( 'WhatsApp gateway', 'woocommerce-apg-sms-notifications' ) => __( 'the WhatsApp Business Cloud API of Meta needs the phone number ID and a permanent access token of a system user.', 'woocommerce-apg-sms-notifications' ),
+					__( 'WhatsApp and SMS', 'woocommerce-apg-sms-notifications' ) => __( 'send both, or WhatsApp only. With WhatsApp only, the SMS still goes out when WhatsApp fails or when that message has no template, so no customer is left without notice.', 'woocommerce-apg-sms-notifications' ),
+					// translators: %billing_first_name% and %id% are SMS variables and {{1}}, {{2}} WhatsApp placeholders: keep them as they are.
+					__( 'Parameters', 'woocommerce-apg-sms-notifications' )       => __( 'one line per parameter of the template: the first line fills {{1}}, the second {{2}}. Use the same variables as in the SMS, such as %billing_first_name% or %id%.', 'woocommerce-apg-sms-notifications' ),
+				),
+			),
+
+			'telegram'  => array(
+				'title' => __( 'Telegram', 'woocommerce-apg-sms-notifications' ),
+				'items' => array(
+					__( 'Telegram is free, but a bot cannot write to a phone number: only to someone who has opened a chat with it. Create the bot with @BotFather and paste its token here.', 'woocommerce-apg-sms-notifications' ),
+					__( 'Your Telegram chat ID', 'woocommerce-apg-sms-notifications' ) => __( 'where you get the new order message. Write to your bot first. Several chats go separated by a vertical bar, and group chats start with a minus sign.', 'woocommerce-apg-sms-notifications' ),
+					__( 'Let customers join', 'woocommerce-apg-sms-notifications' )    => __( 'shows the customer a link on the order received page and on the order in My Account. Whoever opens it and presses Start gets the same order messages as by SMS. A bot can only serve one shop, so in a network each shop needs its own bot.', 'woocommerce-apg-sms-notifications' ),
+				),
+			),
+
 			'debug'     => array(
 				'title' => __( 'Troubleshooting', 'woocommerce-apg-sms-notifications' ),
 				'items' => array(
 					__( 'For when a message does not arrive. The answer almost always comes from the gateway, not from the plugin.', 'woocommerce-apg-sms-notifications' ),
 					__( 'Send debug information?', 'woocommerce-apg-sms-notifications' ) => __( 'emails you what the gateway answered to each send, which is where you find out whether it was refused, whether the number was wrong or whether you have run out of credit.', 'woocommerce-apg-sms-notifications' ),
+					__( 'Log', 'woocommerce-apg-sms-notifications' )                     => __( 'every message a gateway refuses is also written, with the number hidden, in WooCommerce > Status > Logs, under woocommerce-apg-sms-notifications.', 'woocommerce-apg-sms-notifications' ),
 					__( 'email address', 'woocommerce-apg-sms-notifications' )           => __( 'where to send that information. Remember to switch it off once the problem is solved, or every order writes to you.', 'woocommerce-apg-sms-notifications' ),
 				),
 			),

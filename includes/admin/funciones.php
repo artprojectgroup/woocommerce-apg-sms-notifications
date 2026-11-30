@@ -35,9 +35,9 @@ function apg_sms_prefijo( $servicio ) {
 		"voipbuster",
 		"voipbusterpro",
 		"voipstunt",
-        "waapi",
     ];
-	
+	$prefijo = array_merge( $prefijo, array_keys( APG_SMS_Gateways::all() ) );
+
 	return in_array( $servicio, $prefijo, true );
 }
 
@@ -166,7 +166,13 @@ function apg_sms_codifica_el_mensaje( $mensaje ) {
 }
 
 /**
- * Procesa el telefono y anade el prefijo internacional si procede.
+ * Procesa el telefono y lo deja en el formato que pide la pasarela.
+ *
+ * Hasta la 3.5.1 se quitaba el + antes de mirar nada y se decidia si el numero ya traia prefijo
+ * buscando el codigo del pais entre sus cuatro primeras cifras. Asi, el +407... de un cliente con
+ * facturacion en Francia acababa en +33407..., y un movil espanol 634... se quedaba sin prefijo
+ * porque «6341» contiene «34». Ahora se normaliza a E.164 (apg_sms_normaliza_e164) y despues se
+ * adapta al formato de la pasarela. El ajuste «prefijo» permite desactivarlo.
  *
  * @param WC_Order|object $pedido      Pedido de WooCommerce.
  * @param string          $telefono    Numero de telefono original.
@@ -176,59 +182,220 @@ function apg_sms_codifica_el_mensaje( $mensaje ) {
  * @return string Numero procesado.
  */
 function apg_sms_procesa_el_telefono( $pedido, $telefono, $servicio, $propietario = false, $envio = false ) {
+	global $apg_sms_settings;
+
 	$telefono_procesado = $telefono;
-	
+
 	if ( empty( $telefono_procesado ) ) { // Control
 		return apply_filters( 'apg_sms_phone_return', $telefono_procesado, $pedido, $telefono, $servicio, $propietario, $envio );
 	}
-	
+
 	// Permite que otros plugins impidan que se procese el número de teléfono
 	if ( apply_filters( 'apg_sms_phone_process', true, $pedido, $telefono, $servicio, $propietario, $envio ) ) {
-		$billing_country		= is_callable( [ $pedido, 'get_billing_country' ] ) ? $pedido->get_billing_country() : $pedido->billing_country;
-		$shipping_country		= is_callable( [ $pedido, 'get_shipping_country' ] ) ? $pedido->get_shipping_country() : $pedido->shipping_country;
-		$prefijo				= apg_sms_prefijo( $servicio );
-		$telefono_procesado		= str_replace( [ '+', '-' ], '', filter_var( $telefono, FILTER_SANITIZE_NUMBER_INT ) );
-		if ( substr( $telefono_procesado, 0, 2 ) == '00' ) { // Código propuesto por Marco Almeida (https://wordpress.org/support/topic/problems-sending-to-international-numbers-via-plivo/)
-			$telefono_procesado = substr( $telefono_procesado, 2 );
-		}
-		if ( ! $propietario ) {
-			if ( ( ! $envio && $billing_country && ( WC()->countries->get_base_country() != $billing_country ) || $prefijo ) ) {
-				$prefijo_internacional = apg_sms_dame_prefijo_pais( $billing_country ); // Teléfono de facturación
-			} elseif ( ( $envio && $shipping_country && ( WC()->countries->get_base_country() != $shipping_country ) || $prefijo ) ) {
-				$prefijo_internacional = apg_sms_dame_prefijo_pais( $shipping_country ); // Teléfono de envío
-			}
-		} elseif ( $propietario && $prefijo ) {
-			$prefijo_internacional = apg_sms_dame_prefijo_pais( WC()->countries->get_base_country() );
+		$pais_tienda = WC()->countries->get_base_country();
+		if ( $propietario ) { // El del dueño se escribe en los ajustes: su país es el de la tienda.
+			$pais = $pais_tienda;
+		} else {
+			$billing_country	= is_callable( [ $pedido, 'get_billing_country' ] ) ? $pedido->get_billing_country() : $pedido->billing_country;
+			$shipping_country	= is_callable( [ $pedido, 'get_shipping_country' ] ) ? $pedido->get_shipping_country() : $pedido->shipping_country;
+			$pais				= ( $envio && $shipping_country ) ? $shipping_country : $billing_country;
+			$pais				= $pais ? $pais : $pais_tienda; // Sin país de facturación, el de la tienda.
 		}
 
-		preg_match( "/(\d{1,4})[0-9.\-]+/", $telefono_procesado, $prefijo_telefonico );
-		if ( empty( $prefijo_telefonico ) ) { // Control: devuelve cadena vacia, nunca null, porque quien llama la compara y la envia
-			return apply_filters( 'apg_sms_phone_return', '', $pedido, $telefono, $servicio, $propietario, $envio );
-		}
-		if ( isset( $prefijo_internacional ) ) {
-			if ( strpos( strval( $prefijo_telefonico[ 1 ] ) , strval( $prefijo_internacional ) ) === false ) {
-				$telefono_procesado = $prefijo_internacional . ltrim( $telefono_procesado, '0' );
+		$modo = ( isset( $apg_sms_settings[ 'prefijo' ] ) && 'no' === $apg_sms_settings[ 'prefijo' ] ) ? 'no' : 'e164';
+		if ( 'no' === $modo ) { // Tal como lo escribió el cliente: sólo cifras, y el + inicial si lo puso.
+			$telefono_procesado = ( 0 === strpos( ltrim( (string) $telefono ), '+' ) ? '+' : '' ) . preg_replace( '/\D/', '', (string) $telefono );
+		} else {
+			$e164 = apg_sms_normaliza_e164( $telefono, $pais );
+			if ( '' === $e164 ) { // No es un número válido: no se gasta saldo en él.
+				return apply_filters( 'apg_sms_phone_return', '', $pedido, $telefono, $servicio, $propietario, $envio );
 			}
-		}
-        // Necesitan el símbolo +
-        $simbolo_mas    = [
-            "smscx",
-            "moreify",
-            "twilio"
-        ];
-        // Necesitan 00
-        $doble_cero     = [
-            "isms"
-        ];
-		if ( in_array( $servicio, $simbolo_mas, true ) && strpos( $telefono_procesado, "+" ) === false ) {
-			$telefono_procesado = "+" . $telefono_procesado;
-		} elseif ( in_array( $servicio, $doble_cero, true ) && isset( $prefijo_internacional ) ) {
-			$telefono_procesado = "00" . preg_replace( '/\+/', '', $telefono_procesado );
+			$telefono_procesado = apg_sms_formatea_telefono( $e164, apg_sms_formato_de_telefono( $servicio ) );
 		}
 	}
-	
+
 	// Permitir que otros plugins modifiquen el teléfono devuelto
 	return apply_filters( 'apg_sms_phone_return', $telefono_procesado, $pedido, $telefono, $servicio, $propietario, $envio );
+}
+
+/**
+ * Normaliza un número a E.164 (+ código de país + número nacional, de 8 a 15 cifras).
+ *
+ * - Si el cliente lo escribió con + o con 00 delante, ya es internacional y se respeta tal cual,
+ *   sea del país que sea: un cliente con facturación en Francia puede tener un móvil rumano.
+ * - Si no, es un número nacional del país de la pista (el de facturación, o el de la tienda): se
+ *   quita el prefijo troncal (el 0 inicial, el 8 ruso, el 06 húngaro...) y se pone el código.
+ * - Si empieza por el código del país y es más largo de lo que puede medir un número nacional de
+ *   ese país, es que el cliente puso el código sin el +: no se duplica.
+ *
+ * @param string $telefono Número tal como se escribió.
+ * @param string $pais     Código ISO del país que sirve de pista.
+ * @return string Número en E.164 o cadena vacía si no es válido.
+ */
+function apg_sms_normaliza_e164( $telefono, $pais = '' ) {
+	$texto	= str_replace( '(0)', '', (string) $telefono ); // +44 (0)7911...: ese 0 no se marca desde fuera.
+	$texto	= preg_replace( '/[^\d+]/', '', $texto );
+	$pais	= strtoupper( (string) $pais );
+
+	$internacional	= ( 0 === strpos( $texto, '+' ) );
+	$digitos		= preg_replace( '/\D/', '', $texto );
+	if ( ! $internacional && 0 === strpos( $digitos, '00' ) ) {
+		$internacional	= true;
+		$digitos		= substr( $digitos, 2 );
+	}
+
+	if ( $internacional ) {
+		$resultado = apg_sms_e164_valido( $digitos ) ? '+' . $digitos : '';
+
+		return (string) apply_filters( 'apg_sms_phone_e164', $resultado, $telefono, $pais );
+	}
+
+	$prefijo = apg_sms_dame_prefijo_pais( $pais );
+	if ( '' === $prefijo || '' === $digitos ) { // Sin país conocido no hay forma de completarlo.
+		return (string) apply_filters( 'apg_sms_phone_e164', '', $telefono, $pais );
+	}
+
+	if ( '1' === $prefijo[0] ) { // Plan de numeración norteamericano: el código es 1 y el resto es prefijo de zona.
+		if ( 11 === strlen( $digitos ) && '1' === $digitos[0] ) {
+			$digitos = substr( $digitos, 1 ); // 1 de larga distancia.
+		} elseif ( 7 === strlen( $digitos ) && 4 === strlen( $prefijo ) ) {
+			$digitos = substr( $prefijo, 1 ) . $digitos; // Número local de un territorio: se le pone su prefijo de zona.
+		}
+		$resultado = ( 10 === strlen( $digitos ) ) ? '+1' . $digitos : '';
+
+		return (string) apply_filters( 'apg_sms_phone_e164', $resultado, $telefono, $pais );
+	}
+
+	$longitudes = apg_sms_longitudes_nacionales( $pais );
+	if ( 0 === strpos( $digitos, $prefijo ) ) { // ¿Lo escribió con el código pero sin el +?
+		$resto = substr( $digitos, strlen( $prefijo ) );
+		if ( $longitudes ) {
+			$ya_lo_lleva = strlen( $digitos ) > $longitudes[1] && strlen( $resto ) >= $longitudes[0] && strlen( $resto ) <= $longitudes[1];
+		} else {
+			$ya_lo_lleva = strlen( $digitos ) >= 11; // País sin tabla: ningún número nacional suele llegar a 11 cifras.
+		}
+		if ( $ya_lo_lleva ) {
+			$resultado = apg_sms_e164_valido( $digitos ) ? '+' . $digitos : '';
+
+			return (string) apply_filters( 'apg_sms_phone_e164', $resultado, $telefono, $pais );
+		}
+	}
+
+	$nacional	= apg_sms_quita_prefijo_troncal( $digitos, $pais );
+	$resultado	= ( '' !== $nacional && apg_sms_e164_valido( $prefijo . $nacional ) ) ? '+' . $prefijo . $nacional : '';
+
+	/**
+	 * Permite corregir la normalización de un número.
+	 *
+	 * @param string $resultado Número en E.164, o cadena vacía si no se considera válido.
+	 * @param string $telefono  Número tal como se escribió.
+	 * @param string $pais      País usado como pista.
+	 */
+	return (string) apply_filters( 'apg_sms_phone_e164', $resultado, $telefono, $pais );
+}
+
+/**
+ * Comprueba la forma de un número E.164 sin el +: de 8 a 15 cifras y sin empezar por 0.
+ *
+ * @param string $digitos Cifras.
+ * @return bool
+ */
+function apg_sms_e164_valido( $digitos ) {
+	return (bool) preg_match( '/^[1-9]\d{7,14}$/', (string) $digitos );
+}
+
+/**
+ * Quita el prefijo troncal: lo que se marca delante dentro del país y no desde fuera.
+ *
+ * @param string $digitos Número nacional.
+ * @param string $pais    Código ISO del país.
+ * @return string Número nacional significativo.
+ */
+function apg_sms_quita_prefijo_troncal( $digitos, $pais ) {
+	if ( in_array( $pais, [ 'IT', 'SM', 'VA' ], true ) ) { // En Italia el 0 de los fijos forma parte del número.
+		return $digitos;
+	}
+	if ( in_array( $pais, [ 'RU', 'KZ', 'BY' ], true ) && 11 === strlen( $digitos ) && '8' === $digitos[0] ) {
+		return substr( $digitos, 1 );
+	}
+	if ( 'LT' === $pais && 9 === strlen( $digitos ) && '8' === $digitos[0] ) {
+		return substr( $digitos, 1 );
+	}
+	if ( 'HU' === $pais && 0 === strpos( $digitos, '06' ) ) {
+		return substr( $digitos, 2 );
+	}
+
+	return ltrim( $digitos, '0' );
+}
+
+/**
+ * Longitud mínima y máxima del número nacional significativo (sin prefijo troncal) de los países
+ * en los que el plugin tiene más uso. Sirve para saber si un número que empieza por el código del
+ * país ya lo incluye. Ampliable con el filtro apg_sms_national_lengths.
+ *
+ * @param string $pais Código ISO del país.
+ * @return array<int,int>|null [ mínima, máxima ] o null si no se conoce.
+ */
+function apg_sms_longitudes_nacionales( $pais ) {
+	$longitudes = apply_filters( 'apg_sms_national_lengths', [
+		'AE' => [ 8, 9 ], 'AR' => [ 10, 11 ], 'AT' => [ 6, 12 ], 'AU' => [ 9, 9 ], 'BE' => [ 8, 9 ],
+		'BG' => [ 8, 9 ], 'BO' => [ 8, 8 ], 'BR' => [ 10, 11 ], 'CH' => [ 9, 9 ], 'CL' => [ 9, 9 ],
+		'CN' => [ 11, 11 ], 'CO' => [ 10, 10 ], 'CR' => [ 8, 8 ], 'CY' => [ 8, 8 ], 'CZ' => [ 9, 9 ],
+		'DE' => [ 6, 11 ], 'DK' => [ 8, 8 ], 'EC' => [ 8, 9 ], 'EE' => [ 7, 8 ], 'EG' => [ 9, 10 ],
+		'ES' => [ 9, 9 ], 'FI' => [ 6, 10 ], 'FR' => [ 9, 9 ], 'GB' => [ 9, 10 ], 'GR' => [ 10, 10 ],
+		'GT' => [ 8, 8 ], 'HK' => [ 8, 8 ], 'HR' => [ 8, 9 ], 'HU' => [ 8, 9 ], 'ID' => [ 9, 12 ],
+		'IE' => [ 7, 9 ], 'IL' => [ 8, 9 ], 'IN' => [ 10, 10 ], 'IT' => [ 6, 11 ], 'JP' => [ 9, 10 ],
+		'KE' => [ 9, 9 ], 'KR' => [ 8, 10 ], 'LT' => [ 8, 8 ], 'LU' => [ 6, 11 ], 'LV' => [ 8, 8 ],
+		'MA' => [ 9, 9 ], 'MT' => [ 8, 8 ], 'MX' => [ 10, 10 ], 'MY' => [ 9, 10 ], 'NG' => [ 8, 10 ],
+		'NL' => [ 9, 9 ], 'NO' => [ 8, 8 ], 'NZ' => [ 8, 10 ], 'PA' => [ 7, 8 ], 'PE' => [ 8, 9 ],
+		'PH' => [ 10, 10 ], 'PK' => [ 9, 10 ], 'PL' => [ 9, 9 ], 'PT' => [ 9, 9 ], 'PY' => [ 9, 9 ],
+		'RO' => [ 9, 9 ], 'RS' => [ 8, 9 ], 'RU' => [ 10, 10 ], 'SA' => [ 9, 9 ], 'SE' => [ 7, 10 ],
+		'SG' => [ 8, 8 ], 'SI' => [ 8, 8 ], 'SK' => [ 9, 9 ], 'SV' => [ 8, 8 ], 'TH' => [ 8, 9 ],
+		'TR' => [ 10, 10 ], 'UA' => [ 9, 9 ], 'UY' => [ 8, 8 ], 'VE' => [ 10, 10 ], 'VN' => [ 9, 10 ],
+		'ZA' => [ 9, 9 ],
+	] );
+
+	return ( isset( $longitudes[ $pais ] ) && is_array( $longitudes[ $pais ] ) && 2 === count( $longitudes[ $pais ] ) ) ? array_map( 'intval', array_values( $longitudes[ $pais ] ) ) : null;
+}
+
+/**
+ * Formato de número que pide cada pasarela.
+ *
+ * @param string $servicio Identificador de la pasarela.
+ * @return string e164, international o zeros.
+ */
+function apg_sms_formato_de_telefono( $servicio ) {
+	$pasarela = APG_SMS_Gateways::get( $servicio );
+	if ( $pasarela ) {
+		return $pasarela->get_phone_format();
+	}
+	if ( in_array( $servicio, [ 'smscx', 'moreify' ], true ) ) { // Necesitan el símbolo +
+		return 'e164';
+	}
+	if ( 'isms' === $servicio ) { // Necesita 00
+		return 'zeros';
+	}
+
+	return 'international';
+}
+
+/**
+ * Escribe un número E.164 en el formato que pide la pasarela.
+ *
+ * @param string $e164    Número con +.
+ * @param string $formato e164, international o zeros.
+ * @return string
+ */
+function apg_sms_formatea_telefono( $e164, $formato ) {
+	$digitos = ltrim( (string) $e164, '+' );
+	if ( 'e164' === $formato ) {
+		return '+' . $digitos;
+	}
+	if ( 'zeros' === $formato ) {
+		return '00' . $digitos;
+	}
+
+	return $digitos;
 }
 
 /**
@@ -241,6 +408,23 @@ function apg_sms_procesa_el_telefono( $pedido, $telefono, $servicio, $propietari
  * @return string Mensaje con variables sustituidas.
  */
 function apg_sms_procesa_variables( $mensaje, $pedido, $variables, $nota = '' ) {
+	$numero_de_pedido = is_callable( [ $pedido, 'get_id' ] ) ? $pedido->get_id() : $pedido->id;
+
+	// Permitir que otros plugins modifiquen el mensaje devuelto
+	return apply_filters( 'apg_sms_message' , apg_sms_sustituye_variables( $mensaje, $pedido, $variables, $nota ) , $numero_de_pedido );
+}
+
+/**
+ * Sustituye las variables de un texto sin pasar por el filtro apg_sms_message: lo usan tambien los
+ * parametros de las plantillas de WhatsApp, que son fragmentos y no el mensaje entero.
+ *
+ * @param string          $mensaje   Texto con variables.
+ * @param WC_Order|object $pedido    Pedido de WooCommerce.
+ * @param string          $variables Variables personalizadas definidas.
+ * @param string          $nota      Nota del cliente.
+ * @return string Texto con las variables sustituidas.
+ */
+function apg_sms_sustituye_variables( $mensaje, $pedido, $variables, $nota = '' ) {
 	global $apg_sms_settings;
 
 	$apg_sms = [ 
@@ -394,8 +578,7 @@ function apg_sms_procesa_variables( $mensaje, $pedido, $variables, $nota = '' ) 
 		}
 	}
 	
-	// Permitir que otros plugins modifiquen el mensaje devuelto
-	return apply_filters( 'apg_sms_message' , $mensaje , $numero_de_pedido );
+	return $mensaje;
 }
 
 /**

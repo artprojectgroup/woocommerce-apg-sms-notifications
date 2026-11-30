@@ -1,820 +1,1091 @@
 # Copyright (C) 2026 Art Project Group
-# This file is distributed under the same license as the WC - APG SMS Notifications plugin.
+# This file is distributed under the GNU General Public License v3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WC - APG SMS Notifications\n"
+"Project-Id-Version: WC - APG SMS Notifications 4.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-apg-sms-notifications\n"
-"POT-Creation-Date: 2026-09-17 15:21+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-30T09:15:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: \n"
-"Language-Team: \n"
-"Language: \n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-apg-sms-notifications\n"
 
 #. Plugin Name of the plugin
-#: apg-sms.php:0
+#: apg-sms.php
 msgid "WC - APG SMS Notifications"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: apg-sms.php:0
+#: apg-sms.php
 msgid "https://wordpress.org/plugins/woocommerce-apg-sms-notifications/"
 msgstr ""
 
 #. Description of the plugin
-#: apg-sms.php:0
+#: apg-sms.php
 msgid "Add to WooCommerce SMS notifications to your clients for order status changes. Also you can receive an SMS message when the shop get a new order and select if you want to send international SMS. The plugin add the international dial code automatically to the client phone number."
 msgstr ""
 
 #. Author of the plugin
-#: apg-sms.php:0
+#: apg-sms.php
 msgid "Art Project Group"
 msgstr ""
 
 #. Author URI of the plugin
-#: apg-sms.php:0
+#: apg-sms.php
 msgid "https://artprojectgroup.es/"
 msgstr ""
 
-#: apg-sms.php:121
+#: apg-sms.php:157
+#: includes/admin/multisitio.php:22
 msgid "APG SMS Notifications"
 msgstr ""
 
-#: apg-sms.php:121
+#: apg-sms.php:157
+#: includes/admin/multisitio.php:22
 msgid "SMS Notifications"
 msgstr ""
 
-#: apg-sms.php:464
+#: apg-sms.php:505
 msgid "This plugin requires WooCommerce to be active to run!"
 msgstr ""
 
-#. translators: %s: URL of the plugin settings page.
-#: includes/admin/funciones-apg.php:206
-msgid "<strong>WC - APG SMS Notifications:</strong> the <strong>MobTexting</strong> gateway has been discontinued by the provider and removed in this version. Please <a href=\"%s\">choose a different SMS gateway</a> to keep sending messages."
-msgstr ""
-
-#. translators: 1: gateway change (e.g. "Clockwork → TextAnywhere"), 2: URL of the plugin settings page.
-#: includes/admin/funciones-apg.php:212
-msgid "<strong>WC - APG SMS Notifications:</strong> your SMS gateway has been migrated to its successor (<strong>%1$s</strong>). Please <a href=\"%2$s\">review your gateway settings</a> and enter the new provider credentials so your SMS messages keep working."
-msgstr ""
-
-#: includes/admin/funciones-apg.php:216
-msgid "Dismiss this notice"
-msgstr ""
-
-#. translators: %s: Plugin name.
-#: includes/admin/funciones-apg.php:52
-msgid "Settings of %s"
-msgstr ""
-
-#. translators: %s: Plugin name.
-#: includes/admin/funciones-apg.php:54
-msgid "Support of %s"
-msgstr ""
-
-#: includes/admin/funciones-apg.php:57
-msgid "Settings"
-msgstr ""
-
-#. translators: %s: Plugin name.
-#: includes/admin/funciones-apg.php:84
-msgid "Unknown rating"
-msgstr ""
-
-#: includes/admin/ajustes.php:102
-#: includes/admin/ajustes.php:108
-msgid "template ID"
-msgstr ""
-
-#: includes/admin/ajustes.php:115
-msgid "authentication ID"
-msgstr ""
-
-#: includes/admin/ajustes.php:121
-#: includes/admin/ajustes.php:136
-msgid "application secret"
-msgstr ""
-
-#: includes/admin/ajustes.php:127
-msgid "short URL"
-msgstr ""
-
-#: includes/admin/ajustes.php:128
-msgid "unsubscribe link"
-msgstr ""
-
-#: includes/admin/ajustes.php:162
-msgid "account Sid"
-msgstr ""
-
-#: includes/admin/ajustes.php:203
-#: includes/admin/ajustes.php:210
-msgid "International"
-msgstr ""
-
-#: includes/admin/ajustes.php:204
-msgid "UK"
-msgstr ""
-
-#: includes/admin/ajustes.php:205
-#: includes/admin/ajustes.php:211
-msgid "USA"
-msgstr ""
-
-#: includes/admin/ajustes.php:206
-msgid "South Africa"
-msgstr ""
-
-#: includes/admin/ajustes.php:207
-msgid "Spain"
-msgstr ""
-
-#: includes/admin/ajustes.php:212
-msgid "India"
-msgstr ""
-
-#: includes/admin/ajustes.php:219
-msgid "Default"
-msgstr ""
-
-#: includes/admin/ajustes.php:224
-msgid "Singapore"
-msgstr ""
-
-#: includes/admin/ajustes.php:225
-msgid "Germany"
-msgstr ""
-
-#: includes/admin/ajustes.php:228
-msgid "Yes"
-msgstr ""
-
-#: includes/admin/ajustes.php:229
-msgid "No"
-msgstr ""
-
-#: includes/admin/ajustes.php:255
-msgid "All messages"
-msgstr ""
-
-#: includes/admin/ajustes.php:256
-msgid "Owner custom message"
-msgstr ""
-
-#: includes/admin/ajustes.php:257
-msgid "Order pending custom message"
-msgstr ""
-
-#: includes/admin/ajustes.php:258
-msgid "Order failed custom message"
-msgstr ""
-
-#: includes/admin/ajustes.php:259
-msgid "Order on-hold custom message"
-msgstr ""
-
-#: includes/admin/ajustes.php:260
-msgid "Order processing custom message"
-msgstr ""
-
-#: includes/admin/ajustes.php:261
-msgid "Order completed custom message"
-msgstr ""
-
-#: includes/admin/ajustes.php:262
-msgid "Order refunded custom message"
-msgstr ""
-
-#: includes/admin/ajustes.php:263
-msgid "Order cancelled custom message"
-msgstr ""
-
-#: includes/admin/ajustes.php:264
-msgid "Notes custom message"
-msgstr ""
-
-#. translators: 1: Field label, 2: Provider name.
-#: includes/admin/funciones-formulario.php:97
-msgid "The %1$s for your account in %2$s"
-msgstr ""
-
-#. translators: %1$s: Order number.
-#: includes/admin/funciones-formulario.php:211
-msgid "Order No. %1$s received on "
-msgstr ""
-
-#. translators: %1$s: Order number.
-#: includes/admin/funciones-formulario.php:213
-#: includes/admin/funciones-formulario.php:215
-#: includes/admin/funciones-formulario.php:219
-#: includes/admin/funciones-formulario.php:221
-#: includes/admin/funciones-formulario.php:223
-#: includes/admin/funciones-formulario.php:225
-msgid "Thank you for shopping with us! Your order No. %1$s is now: "
-msgstr ""
-
-#. translators: 1: Order number, 2: Order date.
-#: includes/admin/funciones-formulario.php:217
-msgid "Your order No. %1$s is received on %2$s. Thank you for shopping with us!"
-msgstr ""
-
-#. translators: %1$s: Order number.
-#: includes/admin/funciones-formulario.php:227
-msgid "A note has just been added to your order No. %1$s: "
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:232
-msgid "Pending"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:233
-msgid "Failed"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:234
-msgid "Processing"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:235
-msgid "Completed"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:236
-msgid "Refunded"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:237
-msgid "Cancelled"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:252
-msgid "Owner custom message template ID"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:253
-msgid "Order pending custom message template ID"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:254
-msgid "Order failed custom message template ID"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:255
-msgid "Order on-hold custom message template ID"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:256
-msgid "Order processing custom message template ID"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:257
-msgid "Order completed custom message template ID"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:258
-msgid "Order refunded custom message template ID"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:259
-msgid "Order cancelled custom message template ID"
-msgstr ""
-
-#: includes/admin/funciones-formulario.php:260
-msgid "Notes custom message template ID"
-msgstr ""
-
-#. translators: The %%tokens%% below are placeholders the user can add to SMS templates.
-#: includes/admin/funciones-formulario.php:266
-#: includes/formulario.php:129
-msgid "You can customize your message. Remember that you can use these variables: %%id%%, %%order_key%%, %%billing_first_name%%, %%billing_last_name%%, %%billing_company%%, %%billing_address_1%%, %%billing_address_2%%, %%billing_city%%, %%billing_postcode%%, %%billing_country%%, %%billing_state%%, %%billing_email%%, %%billing_phone%%, %%shipping_first_name%%, %%shipping_last_name%%, %%shipping_company%%, %%shipping_address_1%%, %%shipping_address_2%%, %%shipping_city%%, %%shipping_postcode%%, %%shipping_country%%, %%shipping_state%%, %%shipping_method%%, %%shipping_method_title%%, %%payment_method%%, %%payment_method_title%%, %%order_discount%%, %%cart_discount%%, %%order_tax%%, %%order_shipping%%, %%order_shipping_tax%%, %%order_total%%, %%status%%, %%prices_include_tax%%, %%tax_display_cart%%, %%display_totals_ex_tax%%, %%display_cart_ex_tax%%, %%order_date%%, %%modified_date%%, %%customer_message%%, %%customer_note%%, %%post_status%%, %%shop_name%%, %%order_product%% and %%note%%."
-msgstr ""
-
-#. translators: %s: Custom message label.
-#: includes/admin/funciones-formulario.php:268
-#: includes/admin/funciones-formulario.php:270
-msgid "%s:"
-msgstr ""
-
-#. translators: %s: Custom message label.
-#. translators: %s: Order status label.
-#: includes/admin/funciones-formulario.php:272
-#: includes/formulario.php:144
-msgid "Template ID for %s"
-msgstr ""
-
-#: includes/admin/ajustes.php:60
-#: includes/admin/ajustes.php:98
-#: includes/admin/ajustes.php:105
+#: includes/admin/ajustes.php:99
+#: includes/admin/ajustes.php:133
+#: includes/admin/ajustes.php:140
 msgid "authentication key"
 msgstr ""
 
-#: includes/admin/ajustes.php:61
 #: includes/admin/ajustes.php:100
-#: includes/admin/ajustes.php:107
+#: includes/admin/ajustes.php:135
+#: includes/admin/ajustes.php:142
 msgid "route"
 msgstr ""
 
-#: includes/admin/ajustes.php:62
-#: includes/admin/ajustes.php:71
-#: includes/admin/ajustes.php:85
-#: includes/admin/ajustes.php:95
-#: includes/admin/ajustes.php:99
+#: includes/admin/ajustes.php:101
 #: includes/admin/ajustes.php:106
-#: includes/admin/ajustes.php:117
-#: includes/admin/ajustes.php:122
-#: includes/admin/ajustes.php:137
-#: includes/admin/ajustes.php:142
-#: includes/admin/ajustes.php:151
-#: includes/admin/ajustes.php:155
-#: includes/admin/ajustes.php:159
-#: includes/admin/ajustes.php:168
+#: includes/admin/ajustes.php:120
+#: includes/admin/ajustes.php:130
+#: includes/admin/ajustes.php:134
+#: includes/admin/ajustes.php:141
+#: includes/admin/ajustes.php:152
+#: includes/admin/ajustes.php:157
+#: includes/admin/ajustes.php:172
+#: includes/admin/ajustes.php:177
+#: includes/admin/ajustes.php:186
+#: includes/admin/ajustes.php:190
+#: includes/admin/ajustes.php:194
+#: includes/admin/ajustes.php:198
 msgid "sender ID"
 msgstr ""
 
-#: includes/admin/ajustes.php:65
-#: includes/admin/ajustes.php:75
-#: includes/admin/ajustes.php:88
-#: includes/admin/ajustes.php:93
-#: includes/admin/ajustes.php:125
-#: includes/admin/ajustes.php:131
-#: includes/admin/ajustes.php:140
-#: includes/admin/ajustes.php:145
-#: includes/admin/ajustes.php:172
-#: includes/admin/ajustes.php:176
-#: includes/admin/ajustes.php:180
-msgid "username"
-msgstr ""
-
-#: includes/admin/ajustes.php:66
-#: includes/admin/ajustes.php:76
-#: includes/admin/ajustes.php:89
-#: includes/admin/ajustes.php:94
-#: includes/admin/ajustes.php:126
-#: includes/admin/ajustes.php:132
-#: includes/admin/ajustes.php:141
-#: includes/admin/ajustes.php:146
-#: includes/admin/ajustes.php:173
-#: includes/admin/ajustes.php:177
-#: includes/admin/ajustes.php:181
-msgid "password"
-msgstr ""
-
-#: includes/admin/ajustes.php:69
-#: includes/admin/ajustes.php:120
-#: includes/admin/ajustes.php:135
+#: includes/admin/ajustes.php:104
+#: includes/admin/ajustes.php:155
+#: includes/admin/ajustes.php:170
 msgid "application ID"
 msgstr ""
 
-#: includes/admin/ajustes.php:70
-#: includes/admin/ajustes.php:112
-#: includes/admin/ajustes.php:116
-#: includes/admin/ajustes.php:163
+#: includes/admin/ajustes.php:105
+#: includes/admin/ajustes.php:147
+#: includes/admin/ajustes.php:151
+#: includes/pasarelas/class-apg-sms-gateway-twilio.php:40
 msgid "authentication Token"
 msgstr ""
 
-#: includes/admin/ajustes.php:72
+#: includes/admin/ajustes.php:107
 msgid "unicode"
 msgstr ""
 
-#: includes/admin/ajustes.php:77
-#: includes/admin/ajustes.php:101
-#: includes/admin/ajustes.php:169
+#: includes/admin/ajustes.php:110
+#: includes/admin/ajustes.php:123
+#: includes/admin/ajustes.php:128
+#: includes/admin/ajustes.php:160
+#: includes/admin/ajustes.php:166
+#: includes/admin/ajustes.php:175
+#: includes/admin/ajustes.php:180
+#: includes/admin/ajustes.php:202
+#: includes/admin/ajustes.php:206
+#: includes/admin/ajustes.php:210
+#: includes/pasarelas/class-apg-sms-gateway-altiria.php:37
+msgid "username"
+msgstr ""
+
+#: includes/admin/ajustes.php:111
+#: includes/admin/ajustes.php:124
+#: includes/admin/ajustes.php:129
+#: includes/admin/ajustes.php:161
+#: includes/admin/ajustes.php:167
+#: includes/admin/ajustes.php:176
+#: includes/admin/ajustes.php:181
+#: includes/admin/ajustes.php:203
+#: includes/admin/ajustes.php:207
+#: includes/admin/ajustes.php:211
+#: includes/pasarelas/class-apg-sms-gateway-altiria.php:40
+msgid "password"
+msgstr ""
+
+#: includes/admin/ajustes.php:112
+#: includes/admin/ajustes.php:136
+#: includes/admin/ajustes.php:199
 msgid "host"
 msgstr ""
 
-#: includes/admin/ajustes.php:80
-#: includes/admin/ajustes.php:111
-#: includes/admin/ajustes.php:149
-#: includes/admin/ajustes.php:154
-#: includes/admin/ajustes.php:158
-#: includes/admin/ajustes.php:167
+#: includes/admin/ajustes.php:115
+#: includes/admin/ajustes.php:146
+#: includes/admin/ajustes.php:184
+#: includes/admin/ajustes.php:189
+#: includes/admin/ajustes.php:193
+#: includes/admin/ajustes.php:197
 msgid "key"
 msgstr ""
 
-#: includes/admin/ajustes.php:83
-#: includes/admin/ajustes.php:150
+#: includes/admin/ajustes.php:118
+#: includes/admin/ajustes.php:185
 msgid "client ID"
 msgstr ""
 
-#: includes/admin/ajustes.php:84
+#: includes/admin/ajustes.php:119
 msgid "client password"
 msgstr ""
 
-#: includes/admin/ajustes.php:90
-#: includes/admin/ajustes.php:164
+#: includes/admin/ajustes.php:125
+#: includes/pasarelas/class-apg-sms-gateway-twilio.php:44
 msgid "mobile number"
 msgstr ""
 
-#: includes/admin/proveedores.php:475
-msgid "Mobile number:"
+#: includes/admin/ajustes.php:137
+#: includes/admin/ajustes.php:143
+msgid "template ID"
 msgstr ""
 
-#: includes/admin/proveedores.php:476
-msgid "Message: "
+#: includes/admin/ajustes.php:150
+msgid "authentication ID"
 msgstr ""
 
-#: includes/admin/proveedores.php:478
-msgid "Arguments: "
+#: includes/admin/ajustes.php:156
+#: includes/admin/ajustes.php:171
+msgid "application secret"
 msgstr ""
 
-#: includes/admin/proveedores.php:480
-msgid "Gateway answer: "
+#: includes/admin/ajustes.php:162
+msgid "short URL"
 msgstr ""
 
-#: includes/cuadro-informacion.php:28
-msgid "If you enjoy this plugin and find it helpful, please make a donation:"
+#: includes/admin/ajustes.php:163
+msgid "unsubscribe link"
 msgstr ""
 
-#: includes/admin/funciones-apg.php:30
+#: includes/admin/ajustes.php:239
+#: includes/admin/ajustes.php:246
+msgid "International"
+msgstr ""
+
+#: includes/admin/ajustes.php:240
+msgid "UK"
+msgstr ""
+
+#: includes/admin/ajustes.php:241
+#: includes/admin/ajustes.php:247
+msgid "USA"
+msgstr ""
+
+#: includes/admin/ajustes.php:242
+msgid "South Africa"
+msgstr ""
+
+#: includes/admin/ajustes.php:243
+msgid "Spain"
+msgstr ""
+
+#: includes/admin/ajustes.php:248
+msgid "India"
+msgstr ""
+
+#: includes/admin/ajustes.php:255
+msgid "Default"
+msgstr ""
+
+#: includes/admin/ajustes.php:260
+msgid "Singapore"
+msgstr ""
+
+#: includes/admin/ajustes.php:261
+msgid "Germany"
+msgstr ""
+
+#: includes/admin/ajustes.php:264
+msgid "Yes"
+msgstr ""
+
+#: includes/admin/ajustes.php:265
+msgid "No"
+msgstr ""
+
+#: includes/admin/ajustes.php:268
+msgid "Normalize to international format (E.164)"
+msgstr ""
+
+#: includes/admin/ajustes.php:269
+msgid "Send the number as the customer typed it"
+msgstr ""
+
+#: includes/admin/ajustes.php:273
+msgid "In addition to the SMS"
+msgstr ""
+
+#: includes/admin/ajustes.php:274
+msgid "Instead of the SMS, falling back to SMS if WhatsApp fails"
+msgstr ""
+
+#: includes/admin/ajustes.php:355
+msgid "All messages"
+msgstr ""
+
+#: includes/admin/ajustes.php:356
+msgid "Owner custom message"
+msgstr ""
+
+#: includes/admin/ajustes.php:357
+msgid "Order pending custom message"
+msgstr ""
+
+#: includes/admin/ajustes.php:358
+msgid "Order failed custom message"
+msgstr ""
+
+#: includes/admin/ajustes.php:359
+msgid "Order on-hold custom message"
+msgstr ""
+
+#: includes/admin/ajustes.php:360
+msgid "Order processing custom message"
+msgstr ""
+
+#: includes/admin/ajustes.php:361
+msgid "Order completed custom message"
+msgstr ""
+
+#: includes/admin/ajustes.php:362
+msgid "Order refunded custom message"
+msgstr ""
+
+#: includes/admin/ajustes.php:363
+msgid "Order cancelled custom message"
+msgstr ""
+
+#: includes/admin/ajustes.php:364
+msgid "Notes custom message"
+msgstr ""
+
+#: includes/admin/funciones-apg.php:85
 #: includes/cuadro-informacion.php:31
 msgid "Make a donation by "
 msgstr ""
 
-#: includes/cuadro-informacion.php:46
-msgid "Follow us:"
-msgstr ""
-
-#: includes/admin/funciones-apg.php:32
+#: includes/admin/funciones-apg.php:87
 #: includes/cuadro-informacion.php:49
 #: includes/cuadro-informacion.php:50
 #: includes/cuadro-informacion.php:51
 msgid "Follow us on "
 msgstr ""
 
-#: includes/cuadro-informacion.php:56
-msgid "More plugins:"
-msgstr ""
-
-#: includes/admin/funciones-apg.php:33
+#: includes/admin/funciones-apg.php:88
 #: includes/cuadro-informacion.php:59
 msgid "More plugins on "
+msgstr ""
+
+#: includes/admin/funciones-apg.php:89
+#: includes/cuadro-informacion.php:71
+#: includes/cuadro-informacion.php:72
+msgid "Contact us by "
+msgstr ""
+
+#. translators: %s: Plugin name.
+#: includes/admin/funciones-apg.php:107
+#, php-format
+msgid "Settings of %s"
+msgstr ""
+
+#. translators: %s: Plugin name.
+#: includes/admin/funciones-apg.php:109
+#, php-format
+msgid "Support of %s"
+msgstr ""
+
+#: includes/admin/funciones-apg.php:112
+msgid "Settings"
+msgstr ""
+
+#: includes/admin/funciones-apg.php:113
+#: includes/cuadro-informacion.php:81
+msgid "Support"
+msgstr ""
+
+#. translators: %s: Plugin name.
+#. translators: %s is the plugin name.
+#: includes/admin/funciones-apg.php:138
+#: includes/cuadro-informacion.php:92
+#, php-format
+msgid "Please, rate %s:"
+msgstr ""
+
+#: includes/admin/funciones-apg.php:139
+msgid "Unknown rating"
+msgstr ""
+
+#. translators: %s: URL of the plugin settings page.
+#: includes/admin/funciones-apg.php:264
+#, php-format
+msgid "<strong>WC - APG SMS Notifications:</strong> the <strong>MobTexting</strong> gateway has been discontinued by the provider and removed in this version. Please <a href=\"%s\">choose a different SMS gateway</a> to keep sending messages."
+msgstr ""
+
+#. translators: 1: gateway name (e.g. "Twizo / Silverstreet"), 2: URL of the plugin settings page.
+#: includes/admin/funciones-apg.php:267
+#, php-format
+msgid "<strong>WC - APG SMS Notifications:</strong> the <strong>%1$s</strong> gateway is no longer reachable: the provider's API servers do not resolve any more, even though its documentation still lists them. Your SMS messages are not being delivered. Please <a href=\"%2$s\">choose a different SMS gateway</a>."
+msgstr ""
+
+#. translators: 1: gateway change (e.g. "Clockwork → TextAnywhere"), 2: URL of the plugin settings page.
+#: includes/admin/funciones-apg.php:270
+#, php-format
+msgid "<strong>WC - APG SMS Notifications:</strong> your SMS gateway has been migrated to its successor (<strong>%1$s</strong>). Please <a href=\"%2$s\">review your gateway settings</a> and enter the new provider credentials so your SMS messages keep working."
+msgstr ""
+
+#: includes/admin/funciones-apg.php:274
+msgid "Dismiss this notice"
+msgstr ""
+
+#. translators: 1: Field label, 2: Provider name.
+#: includes/admin/funciones-formulario.php:97
+#, php-format
+msgid "The %1$s for your account in %2$s"
+msgstr ""
+
+#. translators: %1$s: Order number.
+#: includes/admin/funciones-formulario.php:213
+#, php-format
+msgid "Order No. %1$s received on "
+msgstr ""
+
+#. translators: %1$s: Order number.
+#: includes/admin/funciones-formulario.php:215
+#: includes/admin/funciones-formulario.php:217
+#: includes/admin/funciones-formulario.php:221
+#: includes/admin/funciones-formulario.php:223
+#: includes/admin/funciones-formulario.php:225
+#: includes/admin/funciones-formulario.php:227
+#, php-format
+msgid "Thank you for shopping with us! Your order No. %1$s is now: "
+msgstr ""
+
+#. translators: 1: Order number, 2: Order date.
+#: includes/admin/funciones-formulario.php:219
+#, php-format
+msgid "Your order No. %1$s is received on %2$s. Thank you for shopping with us!"
+msgstr ""
+
+#. translators: %1$s: Order number.
+#: includes/admin/funciones-formulario.php:229
+#, php-format
+msgid "A note has just been added to your order No. %1$s: "
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:234
+msgid "Pending"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:235
+msgid "Failed"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:236
+msgid "Processing"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:237
+msgid "Completed"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:238
+msgid "Refunded"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:239
+msgid "Cancelled"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:254
+msgid "Owner custom message template ID"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:255
+msgid "Order pending custom message template ID"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:256
+msgid "Order failed custom message template ID"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:257
+msgid "Order on-hold custom message template ID"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:258
+msgid "Order processing custom message template ID"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:259
+msgid "Order completed custom message template ID"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:260
+msgid "Order refunded custom message template ID"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:261
+msgid "Order cancelled custom message template ID"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:262
+msgid "Notes custom message template ID"
+msgstr ""
+
+#. translators: The %%tokens%% below are placeholders the user can add to SMS templates.
+#: includes/admin/funciones-formulario.php:268
+#: includes/formulario.php:169
+msgid "You can customize your message. Remember that you can use these variables: %%id%%, %%order_key%%, %%billing_first_name%%, %%billing_last_name%%, %%billing_company%%, %%billing_address_1%%, %%billing_address_2%%, %%billing_city%%, %%billing_postcode%%, %%billing_country%%, %%billing_state%%, %%billing_email%%, %%billing_phone%%, %%shipping_first_name%%, %%shipping_last_name%%, %%shipping_company%%, %%shipping_address_1%%, %%shipping_address_2%%, %%shipping_city%%, %%shipping_postcode%%, %%shipping_country%%, %%shipping_state%%, %%shipping_method%%, %%shipping_method_title%%, %%payment_method%%, %%payment_method_title%%, %%order_discount%%, %%cart_discount%%, %%order_tax%%, %%order_shipping%%, %%order_shipping_tax%%, %%order_total%%, %%status%%, %%prices_include_tax%%, %%tax_display_cart%%, %%display_totals_ex_tax%%, %%display_cart_ex_tax%%, %%order_date%%, %%modified_date%%, %%customer_message%%, %%customer_note%%, %%post_status%%, %%shop_name%%, %%order_product%% and %%note%%."
+msgstr ""
+
+#. translators: %s: Custom message label.
+#: includes/admin/funciones-formulario.php:270
+#: includes/admin/funciones-formulario.php:272
+#, php-format
+msgid "%s:"
+msgstr ""
+
+#. translators: %s: Custom message label.
+#. translators: %s: Order status label.
+#: includes/admin/funciones-formulario.php:274
+#: includes/formulario.php:184
+#, php-format
+msgid "Template ID for %s"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:319
+msgid "template name"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:319
+msgid "Template name"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:320
+msgid "Template language"
+msgstr ""
+
+#: includes/admin/funciones-formulario.php:322
+msgid "Template parameters, one per line"
+msgstr ""
+
+#: includes/admin/multisitio.php:40
+#: includes/admin/multisitio.php:62
+msgid "Sorry, you are not allowed to access this page."
+msgstr ""
+
+#: includes/admin/multisitio.php:47
+msgid "Settings saved."
+msgstr ""
+
+#: includes/admin/proveedores.php:126
+#: includes/pasarelas/class-apg-sms-gateway-altiria.php:76
+#: includes/pasarelas/class-apg-sms-gateway-telegram.php:111
+#: includes/pasarelas/class-apg-sms-gateway-twilio.php:87
+#: includes/pasarelas/class-apg-sms-gateway-whatsapp-cloud.php:137
+msgid "The gateway did not accept the message."
+msgstr ""
+
+#: includes/admin/proveedores.php:496
+msgid "Mobile number:"
+msgstr ""
+
+#: includes/admin/proveedores.php:497
+msgid "Message: "
+msgstr ""
+
+#: includes/admin/proveedores.php:499
+msgid "WhatsApp template: "
+msgstr ""
+
+#: includes/admin/proveedores.php:502
+msgid "Arguments: "
+msgstr ""
+
+#: includes/admin/proveedores.php:504
+msgid "Gateway answer: "
+msgstr ""
+
+#: includes/admin/proveedores.php:506
+msgid "Result: "
+msgstr ""
+
+#: includes/admin/telegram.php:89
+msgid "Telegram: the bot token is not valid."
+msgstr ""
+
+#. translators: %s: Order number.
+#: includes/admin/telegram.php:209
+#, php-format
+msgid "Done. You will receive the updates of order %s here."
+msgstr ""
+
+#: includes/admin/telegram.php:234
+msgid "Get the updates of this order on Telegram"
+msgstr ""
+
+#: includes/clases/class-apg-sms-gateway.php:133
+msgid "The gateway is not configured: some required settings are empty."
+msgstr ""
+
+#: includes/clases/class-apg-sms-gateway.php:157
+msgid "The gateway rejected the credentials."
+msgstr ""
+
+#: includes/clases/class-apg-sms-gateway.php:160
+msgid "The gateway failed on its side. Try again later."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:51
+msgid "More help"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:52
+msgid "Full documentation"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:95
+msgid "The gateway"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:97
+msgid "The plugin does not send the messages itself: it hands them to the SMS gateway you hire, and that gateway charges you for them. Nothing goes out until this part is filled in."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:98
+msgid "SMS gateway"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:98
+msgid "which company sends your messages. Pick it and the screen asks for exactly what that one needs, which is usually a user and a password, or a key. No two gateways ask for the same thing."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:99
+msgid "Your mobile number"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:99
+msgid "the number where you want to be told about the shop, the one registered with your gateway. You can put several, separated by a vertical bar: 600000000|611111111."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:100
+msgid "Your own gateway"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:100
+msgid "if yours is not on the list, a developer can add it without touching the plugin: the plugin folder includes a documented example gateway in ejemplos/apg-sms-pasarela-de-ejemplo.php."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:105
+msgid "Network"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:107
+msgid "Only in a multisite network. Each site keeps its own settings, and the network can have a set of its own in Network Admin > Settings > SMS Notifications."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:108
+msgid "Use the network settings"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:108
+msgid "this site sends with the network settings and its own are kept aside, untouched. A site with no settings of its own uses the network ones until you save it with this box unticked."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:113
+msgid "Who gets a message"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:115
+msgid "Whether you are told about the shop, and which of your customer's numbers is used."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:116
+msgid "New order notification"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:116
+msgid "sends you an SMS the moment an order comes in, to the number above."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:117
+msgid "Send international SMS?"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:117
+msgid "writes also to customers whose billing country is not the one of your shop. Leave it unticked and they get no message, which keeps international rates off your bill."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:118
+msgid "Phone number format"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:118
+msgid "the international format adds the country code of the billing country, or of your shop, to national numbers, takes away the leading 0 and leaves alone the numbers already written with + or 00. Choose to send the number as it was typed only if your gateway asks for it that way."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:119
+msgid "Send SMS to shipping mobile?"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:119
+msgid "writes to the number on the shipping address as well, and only when it is not the same as the billing one, so nobody gets the message twice. Useful for presents and for deliveries to a third party."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:120
+msgid "Shipping mobile field"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:120
+msgid "which field of the order holds that number. It only matters with the box above ticked, and the list shows the fields your shop actually has."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:125
+msgid "The messages"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:127
+msgid "One message per order status, each one written by you. Under every box the screen lists the variables you can drop into the text, written between double percent signs, such as the order number, the customer name or the total."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:128
+msgid "Send only these messages"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:128
+msgid "which statuses send an SMS at all. Leave a status out and that change goes by in silence, which is the way to keep the bill down."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:129
+msgid "Custom Order Statuses & Actions"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:129
+msgid "brings in the statuses your shop has added on top of the WooCommerce ones, from a carrier plugin or your own workflow, so they can have their own message too."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:130
+msgid "Custom variables"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:130
+msgid "your own order fields, one per line and without the percent signs, so you can use them in the messages like any other variable."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:131
+msgid "order_product variable full details"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:131
+msgid "makes that variable write the whole order line by line instead of just the product names. Watch the length: an SMS is paid for in chunks of 160 characters."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:136
+msgid "Orders on hold"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:138
+msgid "An order waiting for a bank transfer is the one case where sending the message straight away is of no use: the customer has not paid yet. These two settings are only about that status."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:139
+#: includes/formulario.php:233
+msgid "Order on-hold delay (minutes)"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:139
+msgid "waits those minutes before writing, and only writes if the order is still on hold. An order paid in the meantime never gets the reminder."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:140
+#: includes/formulario.php:243
+msgid "Order on-hold timer (hours)"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:140
+msgid "repeats the message every so many hours while the order stays on hold. Leave it empty and it is sent only once."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:145
+#: includes/formulario.php:289
+msgid "WhatsApp"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:147
+msgid "WhatsApp only lets a business write first with templates approved by Meta. Create one per message in WhatsApp Manager, in the Utility category, and fill in here its name, its language and its parameters."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:148
+msgid "WhatsApp gateway"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:148
+msgid "the WhatsApp Business Cloud API of Meta needs the phone number ID and a permanent access token of a system user."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:149
+msgid "WhatsApp and SMS"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:149
+msgid "send both, or WhatsApp only. With WhatsApp only, the SMS still goes out when WhatsApp fails or when that message has no template, so no customer is left without notice."
+msgstr ""
+
+#. translators: %billing_first_name% and %id% are SMS variables and {{1}}, {{2}} WhatsApp placeholders: keep them as they are.
+#: includes/clases/class-apg-sms-help.php:151
+msgid "Parameters"
+msgstr ""
+
+#. translators: %billing_first_name% and %id% are SMS variables and {{1}}, {{2}} WhatsApp placeholders: keep them as they are.
+#: includes/clases/class-apg-sms-help.php:151
+#, php-format
+msgid "one line per parameter of the template: the first line fills {{1}}, the second {{2}}. Use the same variables as in the SMS, such as %billing_first_name% or %id%."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:156
+#: includes/formulario.php:345
+msgid "Telegram"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:158
+msgid "Telegram is free, but a bot cannot write to a phone number: only to someone who has opened a chat with it. Create the bot with @BotFather and paste its token here."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:159
+msgid "Your Telegram chat ID"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:159
+msgid "where you get the new order message. Write to your bot first. Several chats go separated by a vertical bar, and group chats start with a minus sign."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:160
+msgid "Let customers join"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:160
+msgid "shows the customer a link on the order received page and on the order in My Account. Whoever opens it and presses Start gets the same order messages as by SMS. A bot can only serve one shop, so in a network each shop needs its own bot."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:165
+msgid "Troubleshooting"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:167
+msgid "For when a message does not arrive. The answer almost always comes from the gateway, not from the plugin."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:168
+msgid "Send debug information?"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:168
+msgid "emails you what the gateway answered to each send, which is where you find out whether it was refused, whether the number was wrong or whether you have run out of credit."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:169
+msgid "Log"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:169
+msgid "every message a gateway refuses is also written, with the number hidden, in WooCommerce > Status > Logs, under woocommerce-apg-sms-notifications."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:170
+msgid "email address"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:170
+msgid "where to send that information. Remember to switch it off once the problem is solved, or every order writes to you."
+msgstr ""
+
+#: includes/cuadro-informacion.php:28
+msgid "If you enjoy this plugin and find it helpful, please make a donation:"
+msgstr ""
+
+#: includes/cuadro-informacion.php:46
+msgid "Follow us:"
+msgstr ""
+
+#: includes/cuadro-informacion.php:56
+msgid "More plugins:"
 msgstr ""
 
 #: includes/cuadro-informacion.php:68
 msgid "Contact us:"
 msgstr ""
 
-#: includes/admin/funciones-apg.php:34
-#: includes/cuadro-informacion.php:71
-#: includes/cuadro-informacion.php:72
-msgid "Contact us by "
-msgstr ""
-
 #: includes/cuadro-informacion.php:77
 msgid "Documentation and Support:"
 msgstr ""
 
-#: includes/admin/funciones-apg.php:58
-#: includes/cuadro-informacion.php:81
-msgid "Support"
+#: includes/formulario.php:24
+msgid "APG SMS Notifications Options."
 msgstr ""
 
-#. translators: %s is the plugin name.
-#. translators: %s: Plugin name.
-#: includes/admin/funciones-apg.php:83
-#: includes/cuadro-informacion.php:92
-msgid "Please, rate %s:"
+#: includes/formulario.php:28
+msgid "Add to WooCommerce the possibility to send <abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr> notifications to the client each time you change the order status. Notifies the owner, if desired, when the store has a new order. You can also send customer notes."
 msgstr ""
 
-#: includes/formulario.php:106
+#: includes/formulario.php:34
+msgid "These settings apply to every site of the network that chooses to use them, and to any site that has no settings of its own."
+msgstr ""
+
+#: includes/formulario.php:49
+msgid "Use the network settings:"
+msgstr ""
+
+#: includes/formulario.php:50
+msgid "Check to use the settings saved in Network Admin > Settings > SMS Notifications. Uncheck to give this site its own settings."
+msgstr ""
+
+#: includes/formulario.php:62
+msgid "<abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr> gateway:"
+msgstr ""
+
+#: includes/formulario.php:63
+msgid "Select your SMS gateway"
+msgstr ""
+
+#: includes/formulario.php:76
+msgid "Your mobile number:"
+msgstr ""
+
+#: includes/formulario.php:77
+msgid "The mobile number registered in your SMS gateway account and where you receive the SMS messages. You can add multiple mobile numbers separated by | character. Example: xxxxxxxxx|yyyyyyyyy"
+msgstr ""
+
+#: includes/formulario.php:85
+msgid "New order notification:"
+msgstr ""
+
+#: includes/formulario.php:86
+msgid "Check if you want to receive an SMS message when there is a new order"
+msgstr ""
+
+#: includes/formulario.php:91
+msgid "Send international <abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr>?:"
+msgstr ""
+
+#: includes/formulario.php:92
+msgid "Check if you want to send international SMS messages"
+msgstr ""
+
+#: includes/formulario.php:99
+msgid "Phone number format:"
+msgstr ""
+
+#: includes/formulario.php:100
+msgid "The international format adds the country code of the billing country (or of your shop) to national numbers, and respects numbers already written with + or 00. Choose the other option if your gateway expects the number exactly as it was typed."
+msgstr ""
+
+#: includes/formulario.php:114
+msgid "Send <abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr> to shipping mobile?:"
+msgstr ""
+
+#: includes/formulario.php:115
+msgid "Check if you want to send SMS messages to shipping mobile numbers, only if it is different from billing mobile number"
+msgstr ""
+
+#: includes/formulario.php:123
+msgid "Shipping mobile field:"
+msgstr ""
+
+#: includes/formulario.php:124
+msgid "Select the shipping mobile field"
+msgstr ""
+
+#: includes/formulario.php:136
+msgid "order_product variable full details:"
+msgstr ""
+
+#: includes/formulario.php:137
+msgid "Check if you want to send the SMS messages with full order product information"
+msgstr ""
+
+#: includes/formulario.php:146
 msgid "Custom Order Statuses & Actions:"
 msgstr ""
 
-#: includes/formulario.php:107
+#: includes/formulario.php:147
 msgid "Select your own statuses."
 msgstr ""
 
 #. translators: %s: Order status label.
-#: includes/formulario.php:127
+#: includes/formulario.php:167
+#, php-format
 msgid "%s state custom message:"
 msgstr ""
 
 #. translators: %s: Order status label.
-#: includes/formulario.php:142
+#: includes/formulario.php:182
+#, php-format
 msgid "%s state custom message template ID:"
 msgstr ""
 
-#: includes/formulario.php:157
+#: includes/formulario.php:197
 msgid "Custom variables:"
 msgstr ""
 
-#: includes/formulario.php:158
+#: includes/formulario.php:198
 msgid "You can add your own variables. Each variable must be entered onto a new line without percentage character ( % ). Example: <code>_custom_variable_name</code><br /><code>_another_variable_name</code>."
 msgstr ""
 
-#: includes/formulario.php:167
+#: includes/formulario.php:207
 msgid "Send only these messages:"
 msgstr ""
 
-#: includes/formulario.php:168
+#: includes/formulario.php:208
 msgid "Select what messages do you want to send"
 msgstr ""
 
-#: includes/formulario.php:19
-msgid "APG SMS Notifications Options."
-msgstr ""
-
-#: includes/formulario.php:193
-#: includes/clases/class-apg-sms-help.php:135
-msgid "Order on-hold delay (minutes)"
-msgstr ""
-
-#: includes/formulario.php:194
+#: includes/formulario.php:234
 msgid "Send this message after X minutes, if the order is still on-hold, instead of sending it immediately."
 msgstr ""
 
-#: includes/formulario.php:203
-#: includes/clases/class-apg-sms-help.php:136
-msgid "Order on-hold timer (hours)"
-msgstr ""
-
-#: includes/formulario.php:204
+#: includes/formulario.php:244
 msgid "You can timer this message every X hours. Leave blank to disable."
 msgstr ""
 
-#: includes/formulario.php:227
+#: includes/formulario.php:267
 msgid "Send debug information?:"
 msgstr ""
 
-#: includes/formulario.php:228
+#: includes/formulario.php:268
 msgid "Check if you want to receive debug information from your SMS gateway"
 msgstr ""
 
-#: includes/formulario.php:23
-msgid "Add to WooCommerce the possibility to send <abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr> notifications to the client each time you change the order status. Notifies the owner, if desired, when the store has a new order. You can also send customer notes."
-msgstr ""
-
-#: includes/formulario.php:236
+#: includes/formulario.php:276
 msgid "email address:"
 msgstr ""
 
-#: includes/formulario.php:237
+#: includes/formulario.php:277
 msgid "Add an email address where you want to receive the debug information"
 msgstr ""
 
-#: includes/formulario.php:245
+#: includes/formulario.php:290
+msgid "WhatsApp only lets a business write first with templates approved in WhatsApp Manager, so each message needs its own template (category <code>UTILITY</code>), its language code and one line per positional parameter: the first line fills <code>{{1}}</code>, the second <code>{{2}}</code>, and so on. You can use the same variables as in the SMS messages. A message without a template is not sent by WhatsApp."
+msgstr ""
+
+#: includes/formulario.php:294
+msgid "Send WhatsApp messages:"
+msgstr ""
+
+#: includes/formulario.php:300
+msgid "WhatsApp gateway:"
+msgstr ""
+
+#: includes/formulario.php:314
+msgid "WhatsApp and SMS:"
+msgstr ""
+
+#: includes/formulario.php:315
+msgid "Send WhatsApp as well as SMS, or send WhatsApp only and use SMS just when WhatsApp fails or the message has no template."
+msgstr ""
+
+#: includes/formulario.php:346
+msgid "A Telegram bot cannot write to a phone number, only to someone who has started a chat with it. The shop owners get the new order message in the chats below, and customers get the same messages as by SMS if they join from the link shown on their order."
+msgstr ""
+
+#: includes/formulario.php:350
+msgid "Send Telegram messages:"
+msgstr ""
+
+#: includes/formulario.php:357
+msgid "Telegram gateway:"
+msgstr ""
+
+#: includes/formulario.php:372
+msgid "Your Telegram chat ID:"
+msgstr ""
+
+#: includes/formulario.php:373
+msgid "Where you receive the new order message. Write to your bot first. You can add several chat IDs separated by | character; group IDs start with a minus sign."
+msgstr ""
+
+#: includes/formulario.php:382
+msgid "Let customers join:"
+msgstr ""
+
+#: includes/formulario.php:383
+msgid "Shows a link on the order received page and on the order in My Account. A customer who opens it and presses Start gets the order messages by Telegram."
+msgstr ""
+
+#. translators: %s: Telegram bot username.
+#: includes/formulario.php:392
+#, php-format
+msgid "Bot: @%s."
+msgstr ""
+
+#: includes/formulario.php:394
+msgid "Connected: customers can join."
+msgstr ""
+
+#: includes/formulario.php:394
+msgid "Not connected yet: save the settings again."
+msgstr ""
+
+#: includes/formulario.php:405
 msgid "Save Changes"
 msgstr ""
 
-#: includes/formulario.php:37
-msgid "<abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr> gateway:"
+#: includes/pasarelas/class-apg-sms-gateway-telegram.php:48
+msgid "bot token"
 msgstr ""
 
-#: includes/formulario.php:38
-msgid "Select your SMS gateway"
+#: includes/pasarelas/class-apg-sms-gateway-telegram.php:50
+msgid "The token @BotFather gives you when you create the bot."
 msgstr ""
 
-#: includes/formulario.php:51
-msgid "Your mobile number:"
+#: includes/pasarelas/class-apg-sms-gateway-telegram.php:64
+msgid "The Telegram chat ID is not valid."
 msgstr ""
 
-#: includes/formulario.php:52
-msgid "The mobile number registered in your SMS gateway account and where you receive the SMS messages. You can add multiple mobile numbers separated by | character. Example: xxxxxxxxx|yyyyyyyyy"
+#: includes/pasarelas/class-apg-sms-gateway-telegram.php:90
+msgid "The Telegram bot token is not valid."
 msgstr ""
 
-#: includes/formulario.php:60
-msgid "New order notification:"
+#: includes/pasarelas/class-apg-sms-gateway-twilio.php:37
+msgid "account Sid"
 msgstr ""
 
-#: includes/formulario.php:61
-msgid "Check if you want to receive an SMS message when there is a new order"
+#: includes/pasarelas/class-apg-sms-gateway-whatsapp-cloud.php:63
+msgid "phone number ID"
 msgstr ""
 
-#: includes/formulario.php:66
-msgid "Send international <abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr>?:"
+#: includes/pasarelas/class-apg-sms-gateway-whatsapp-cloud.php:64
+msgid "The Phone number ID shown in WhatsApp Manager, not the phone number itself."
 msgstr ""
 
-#: includes/formulario.php:67
-msgid "Check if you want to send international SMS messages"
+#: includes/pasarelas/class-apg-sms-gateway-whatsapp-cloud.php:67
+msgid "access token"
 msgstr ""
 
-#: includes/formulario.php:74
-msgid "Send <abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr> to shipping mobile?:"
+#: includes/pasarelas/class-apg-sms-gateway-whatsapp-cloud.php:69
+msgid "A permanent System User access token with the whatsapp_business_messaging permission."
 msgstr ""
 
-#: includes/formulario.php:75
-msgid "Check if you want to send SMS messages to shipping mobile numbers, only if it is different from billing mobile number"
-msgstr ""
-
-#: includes/formulario.php:83
-msgid "Shipping mobile field:"
-msgstr ""
-
-#: includes/formulario.php:84
-msgid "Select the shipping mobile field"
-msgstr ""
-
-#: includes/formulario.php:96
-msgid "order_product variable full details:"
-msgstr ""
-
-#: includes/formulario.php:97
-msgid "Check if you want to send the SMS messages with full order product information"
-msgstr ""
-
-#: includes/admin/funciones-apg.php:209
-msgid "<strong>WC - APG SMS Notifications:</strong> the <strong>%1$s</strong> gateway is no longer reachable: the provider's API servers do not resolve any more, even though its documentation still lists them. Your SMS messages are not being delivered. Please <a href=\"%2$s\">choose a different SMS gateway</a>."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:58
-msgid "More help"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:59
-msgid "Full documentation"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:101
-msgid "The gateway"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:103
-msgid ""
-"The plugin does not send the messages itself: it hands them to the SMS "
-"gateway you hire, and that gateway charges you for them. Nothing goes out "
-"until this part is filled in."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:104
-msgid "SMS gateway"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:104
-msgid ""
-"which company sends your messages. Pick it and the screen asks for exactly "
-"what that one needs, which is usually a user and a password, or a key. No "
-"two gateways ask for the same thing."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:105
-msgid "Your mobile number"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:105
-msgid ""
-"the number where you want to be told about the shop, the one registered with "
-"your gateway. You can put several, separated by a vertical bar: 600000000|"
-"611111111."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:110
-msgid "Who gets a message"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:112
-msgid ""
-"Whether you are told about the shop, and which of your customer's numbers is "
-"used."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:113
-msgid "New order notification"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:113
-msgid "sends you an SMS the moment an order comes in, to the number above."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:114
-msgid "Send international SMS?"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:114
-msgid ""
-"adds the country prefix to the customer's number so the gateway accepts it. "
-"You need it as soon as you sell outside your own country, and some gateways "
-"need it always."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:115
-msgid "Send SMS to shipping mobile?"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:115
-msgid ""
-"writes to the number on the shipping address as well, and only when it is "
-"not the same as the billing one, so nobody gets the message twice. Useful "
-"for presents and for deliveries to a third party."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:116
-msgid "Shipping mobile field"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:116
-msgid ""
-"which field of the order holds that number. It only matters with the box "
-"above ticked, and the list shows the fields your shop actually has."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:121
-msgid "The messages"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:123
-msgid ""
-"One message per order status, each one written by you. Under every box the "
-"screen lists the variables you can drop into the text, written between "
-"double percent signs, such as the order number, the customer name or the "
-"total."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:124
-msgid "Send only these messages"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:124
-msgid ""
-"which statuses send an SMS at all. Leave a status out and that change goes "
-"by in silence, which is the way to keep the bill down."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:125
-msgid "Custom Order Statuses & Actions"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:125
-msgid ""
-"brings in the statuses your shop has added on top of the WooCommerce ones, "
-"from a carrier plugin or your own workflow, so they can have their own "
-"message too."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:126
-msgid "Custom variables"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:126
-msgid ""
-"your own order fields, one per line and without the percent signs, so you "
-"can use them in the messages like any other variable."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:127
-msgid "order_product variable full details"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:127
-msgid ""
-"makes that variable write the whole order line by line instead of just the "
-"product names. Watch the length: an SMS is paid for in chunks of 160 "
-"characters."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:132
-msgid "Orders on hold"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:134
-msgid ""
-"An order waiting for a bank transfer is the one case where sending the "
-"message straight away is of no use: the customer has not paid yet. These two "
-"settings are only about that status."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:135
-msgid ""
-"waits those minutes before writing, and only writes if the order is still on "
-"hold. An order paid in the meantime never gets the reminder."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:136
-msgid ""
-"repeats the message every so many hours while the order stays on hold. Leave "
-"it empty and it is sent only once."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:141
-msgid "Troubleshooting"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:143
-msgid ""
-"For when a message does not arrive. The answer almost always comes from the "
-"gateway, not from the plugin."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:144
-msgid "Send debug information?"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:144
-msgid ""
-"emails you what the gateway answered to each send, which is where you find "
-"out whether it was refused, whether the number was wrong or whether you have "
-"run out of credit."
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:145
-msgid "email address"
-msgstr ""
-
-#: includes/clases/class-apg-sms-help.php:145
-msgid ""
-"where to send that information. Remember to switch it off once the problem "
-"is solved, or every order writes to you."
+#: includes/pasarelas/class-apg-sms-gateway-whatsapp-cloud.php:85
+msgid "This message has no WhatsApp template assigned."
 msgstr ""

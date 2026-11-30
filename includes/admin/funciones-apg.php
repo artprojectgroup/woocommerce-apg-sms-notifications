@@ -17,6 +17,8 @@ function apg_sms_enlace( $clave ) {
 	return ( 0 === strpos( get_user_locale(), 'es' ) ) ? $par[0] : $par[1];
 }
 
+global $apg_sms, $apg_sms_settings; // WP-CLI carga los plugins dentro de una funcion.
+
 $apg_sms = array(
 	'plugin'     => 'WC - APG SMS Notifications',
 	'plugin_uri' => 'woocommerce-apg-sms-notifications',
@@ -32,8 +34,42 @@ $apg_sms = array(
 	'puntuacion' => 'https://wordpress.org/support/view/plugin-reviews/woocommerce-apg-sms-notifications',
 );
 
+/**
+ * Ajustes que se aplican en este sitio.
+ *
+ * Fuera de una red son los del sitio. En una red, un sitio usa los de la red si lo ha marcado
+ * («Use the network settings») o si no tiene ajustes propios y la red si los tiene: asi un sitio
+ * nuevo funciona desde el primer momento. Los ajustes de la red se guardan en la opcion de red
+ * apg_sms_settings_red desde Administracion de la red > Ajustes > SMS Notifications.
+ *
+ * @return array<string,mixed>|false Ajustes, o false si no hay ninguno.
+ */
+function apg_sms_dame_ajustes() {
+	return apg_sms_hereda_de_la_red() ? get_site_option( 'apg_sms_settings_red' ) : get_option( 'apg_sms_settings' );
+}
+
+/**
+ * Si el sitio actual usa los ajustes de la red.
+ *
+ * @return bool
+ */
+function apg_sms_hereda_de_la_red() {
+	if ( ! is_multisite() ) {
+		return false;
+	}
+
+	$red = get_site_option( 'apg_sms_settings_red' );
+	if ( ! is_array( $red ) || ! $red ) { // La red no tiene ajustes: no hay nada que heredar.
+		return false;
+	}
+
+	$sitio = get_option( 'apg_sms_settings' );
+
+	return ! is_array( $sitio ) || ! $sitio || ! empty( $sitio['red'] );
+}
+
 // Carga la configuracion del plugin.
-$apg_sms_settings = get_option( 'apg_sms_settings' );
+$apg_sms_settings = apg_sms_dame_ajustes();
 
 /**
  * Anade enlaces personalizados en la fila del plugin.
@@ -143,9 +179,12 @@ function apg_sms_plugin( $nombre ) {
  */
 function apg_sms_estilo( $pantalla = '' ) {
 	// La pantalla la da WordPress, en lugar de deducirla de la URL de la peticion.
-	if ( 'woocommerce_page_apg_sms' === $pantalla || 'plugins.php' === $pantalla ) {
+	if ( in_array( $pantalla, array( 'woocommerce_page_apg_sms', 'settings_page_apg_sms_red', 'plugins.php' ), true ) ) {
 		wp_register_style( 'apg_sms_hoja_de_estilo', plugins_url( 'assets/css/style.css', DIRECCION_apg_sms ), array(), VERSION_apg_sms ); // Carga la hoja de estilo.
 		wp_enqueue_style( 'apg_sms_hoja_de_estilo' ); // Carga la hoja de estilo.
+	}
+	if ( in_array( $pantalla, array( 'woocommerce_page_apg_sms', 'settings_page_apg_sms_red' ), true ) ) { // Canales, pasarelas y herencia de la red.
+		wp_enqueue_script( 'apg_sms_ajustes', plugins_url( 'assets/js/ajustes.js', DIRECCION_apg_sms ), array( 'jquery' ), VERSION_apg_sms, true );
 	}
 }
 add_action( 'admin_enqueue_scripts', 'apg_sms_estilo' );
@@ -209,7 +248,7 @@ function apg_sms_aviso_proveedores() {
 		return;
 	}
 
-	$apg_sms_settings = get_option( 'apg_sms_settings' );
+	$apg_sms_settings = apg_sms_dame_ajustes(); // En una red, los que de verdad usa este sitio
 	$servicio         = isset( $apg_sms_settings['servicio'] ) ? $apg_sms_settings['servicio'] : '';
 	$afectados        = apg_sms_proveedores_afectados();
 

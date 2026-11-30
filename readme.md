@@ -11,10 +11,10 @@ Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
 
-Stable tag: 3.5.1
+Stable tag: 4.0.0
 WC requires at least: 5.6
 
-WC tested up to: 11.2.1
+WC tested up to: 11.3.1
 License: GNU General Public License v3 or later
 
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -40,7 +40,6 @@ Añade a tu tienda WooCommerce notificaciones SMS a tus clientes cuando cambie e
  - [Clockwork](https://www.clockworksms.com/).
  - [iSMS Malaysia](http://www.isms.com.my/).
  - [LabsMobile](https://www.labsmobile.com/es).
- - [MobTexting](https://www.mobtexting.com).
  - [Moplet](https://moplet.com).
  - [MSG91](https://msg91.com/).
  - [Nexmo](https://www.nexmo.com).
@@ -66,7 +65,12 @@ Añade a tu tienda WooCommerce notificaciones SMS a tus clientes cuando cambie e
 - Ayuda contextual en la página de ajustes, que explica cada opción sin salir de la pantalla.
 - Soporte para los estados de pedido personalizados.
 - Soporte para los números de pedido personalizados del plugin [WooCommerce Sequential Order Numbers Pro](http://www.woothemes.com/products/sequential-order-numbers-pro/).
-- Inserta de forma automática el código telefónico internacional, si es necesario, al número de teléfono del cliente.
+- Normaliza los números de teléfono al formato internacional E.164 con el país de facturación, respetando los que ya se escribieron con + o 00. Se puede desactivar.
+- Avisos por WhatsApp con la WhatsApp Business Cloud API, con plantillas aprobadas y parámetros posicionales, además del SMS o en su lugar con el SMS como respaldo.
+- Avisos por Telegram: los pedidos nuevos para los propietarios y los cambios de pedido para los clientes que se apunten desde su pedido.
+- Multisitio: cada sitio tiene sus propios ajustes y puede usar los de la red.
+- API pública de pasarelas: añade cualquier pasarela de SMS, WhatsApp o Telegram desde tu propio plugin con el filtro *apg_sms_gateways*. Incluye una pasarela de ejemplo documentada.
+- Los envíos fallidos quedan en el registro de WooCommerce, con el número oculto.
 - También notifica por SMS las notas a los clientes.
 - Todos los mensajes son personalizables.
 - Puedes elegir qué mensajes enviar.
@@ -79,6 +83,8 @@ Añade a tu tienda WooCommerce notificaciones SMS a tus clientes cuando cambie e
 - Dispone del filtro *apg_sms_send_message* para impedir el envío de los mensajes SMS desde plugins de terceros.
 - Dispone del filtro *apg_sms_normalize_message* para impedir la normalización del mensaje SMS desde plugins de terceros.
 - Dispone de los filtros *apg_sms_phone_process* y *apg_sms_phone_return* para facilitar el procesamiento del número de teléfono desde plugins de terceros.
+- Dispone de los filtros *apg_sms_phone_e164* y *apg_sms_national_lengths* para ajustar la normalización del número de teléfono.
+- Dispone de los filtros *apg_sms_whatsapp_template* y *apg_sms_whatsapp_api_version* y de la acción *apg_sms_message_sent*.
 - Posibilidad de notificar a múltiples números de teléfono vía filtro *apg_sms_phone_return*.
 - Una vez configurado es totalmente automático.
 
@@ -149,6 +155,16 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 *En ningún caso **Art Project Group** proporciona ningún tipo de soporte técnico gratuito.*
 
 ## Changelog
+
+### 4.0.0
+- API pública de pasarelas: añade tu propia pasarela de SMS, WhatsApp o Telegram desde otro plugin con el filtro apg_sms_gateways, con una pasarela de ejemplo documentada. Altiria y Twilio ya la usan.
+- Corregido el prefijo internacional: los números se normalizan a E.164 con el país de facturación, los escritos con + o 00 se respetan y un ajuste nuevo permite desactivarlo.
+- Nuevo canal WhatsApp (WhatsApp Business Cloud API) con plantillas aprobadas, además del SMS o en su lugar con el SMS como respaldo.
+- Nuevo canal Telegram: avisos de pedido nuevo para los propietarios y de cambios de pedido para los clientes que se apunten desde su pedido.
+- Multisitio: ajustes de la red que cada sitio puede usar en lugar de los suyos.
+- Los envíos fallidos quedan en WooCommerce > Estado > Registros.
+- Corregidos los mensajes vacíos cuando el estado del pedido cambiaba desde WP-CLI.
+- Compatible con WooCommerce 11.3.1.
 
 ### 3.5.1
 - Los enlaces a la web, a la documentación, a la donación y al soporte se abren en el idioma de quien mira la pantalla.

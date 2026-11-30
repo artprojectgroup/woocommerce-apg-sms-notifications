@@ -11,7 +11,12 @@
 // Igual no deberias poder abrirme.
 defined( 'ABSPATH' ) || exit;
 
-global $apg_sms_settings, $apg_sms;
+global $apg_sms_settings, $apg_sms, $apg_sms_contexto;
+
+$apg_sms_en_red        = ( 'red' === $apg_sms_contexto ); // Administracion de la red: se editan los ajustes de toda la red.
+$apg_sms_red_existente = is_multisite() && is_array( get_site_option( 'apg_sms_settings_red' ) ) && get_site_option( 'apg_sms_settings_red' );
+$apg_sms_hereda        = ! $apg_sms_en_red && apg_sms_hereda_de_la_red();
+$apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 ?>
 
 <div class="wrap woocommerce">
@@ -23,13 +28,33 @@ global $apg_sms_settings, $apg_sms;
 		<?php echo wp_kses_post( __( 'Add to WooCommerce the possibility to send <abbr title="Short Message Service" lang="en">SMS</abbr> notifications to the client each time you change the order status. Notifies the owner, if desired, when the store has a new order. You can also send customer notes.', 'woocommerce-apg-sms-notifications' ) ); ?>
 	</p>
 	<?php include( 'cuadro-informacion.php' ); ?>
+	<?php if ( $apg_sms_en_red ) : ?>
+	<form id="formulario" method="post" action="<?php echo esc_url( network_admin_url( 'edit.php?action=apg_sms_red' ) ); ?>">
+		<?php wp_nonce_field( 'apg_sms_red' ); ?>
+		<div class="notice notice-info inline"><p><?php esc_html_e( 'These settings apply to every site of the network that chooses to use them, and to any site that has no settings of its own.', 'woocommerce-apg-sms-notifications' ); ?></p></div>
+	<?php else : ?>
 	<form id="formulario" method="post" action="options.php">
 		<?php settings_fields( 'apg_sms_settings_group' ); ?>
+	<?php endif; ?>
 		<div class="cabecera">
 			<a href="<?php echo esc_url( apg_sms_enlace( 'plugin_url' ) ); ?>" title="<?php echo esc_attr( $apg_sms['plugin'] ); ?>" target="_blank">
 				<img src="<?php echo esc_url( plugins_url( 'assets/images/cabecera.jpg', DIRECCION_apg_sms ) ); ?>" class="imagen" alt="<?php echo esc_attr( $apg_sms['plugin'] ); ?>" />
 			</a>
 		</div>
+		<?php if ( ! $apg_sms_en_red && $apg_sms_red_existente ) : ?>
+		<table class="form-table apg-table">
+			<tr valign="top">
+				<th scope="row" class="titledesc">
+					<label for="apg_sms_settings[red]">
+						<?php esc_html_e( 'Use the network settings:', 'woocommerce-apg-sms-notifications' ); ?>
+						<span class="woocommerce-help-tip" data-tip="<?php esc_attr_e( 'Check to use the settings saved in Network Admin > Settings > SMS Notifications. Uncheck to give this site its own settings.', 'woocommerce-apg-sms-notifications' ); ?>"></span>
+					</label>
+				</th>
+				<td class="forminp forminp-number"><input id="apg_sms_settings[red]" name="apg_sms_settings[red]" type="checkbox" value="1" class="apg-red" <?php checked( $apg_sms_hereda ); ?> tabindex="<?php echo esc_attr( $tab++ ); ?>" /></td>
+			</tr>
+		</table>
+		<?php endif; ?>
+		<div class="apg-ajustes-propios">
 		<table class="form-table apg-table">
 			<tr valign="top">
 				<th scope="row" class="titledesc">
@@ -67,6 +92,21 @@ global $apg_sms_settings, $apg_sms;
 						<span class="woocommerce-help-tip" data-tip="<?php esc_attr_e( 'Check if you want to send international SMS messages', 'woocommerce-apg-sms-notifications' ); ?>"></span> </label>
 				</th>
 				<td class="forminp forminp-number"><input id="apg_sms_settings[internacional]" name="apg_sms_settings[internacional]" type="checkbox" value="1" <?php checked( isset( $apg_sms_settings['internacional'] ) ? $apg_sms_settings['internacional'] : '', 1 ); ?> tabindex="<?php echo esc_attr( $tab++ ); ?>" /></td>
+			</tr>
+			<tr valign="top">
+				<th scope="row" class="titledesc">
+					<label for="apg_sms_settings[prefijo]">
+						<?php esc_html_e( 'Phone number format:', 'woocommerce-apg-sms-notifications' ); ?>
+						<span class="woocommerce-help-tip" data-tip="<?php esc_attr_e( 'The international format adds the country code of the billing country (or of your shop) to national numbers, and respects numbers already written with + or 00. Choose the other option if your gateway expects the number exactly as it was typed.', 'woocommerce-apg-sms-notifications' ); ?>"></span>
+					</label>
+				</th>
+				<td class="forminp forminp-number">
+					<select class="wc-enhanced-select" id="apg_sms_settings[prefijo]" name="apg_sms_settings[prefijo]" tabindex="<?php echo esc_attr( $tab++ ); ?>">
+						<?php foreach ( $opciones_de_proveedores['prefijo'] as $valor_prefijo => $texto_prefijo ) : ?>
+						<option value="<?php echo esc_attr( $valor_prefijo ); ?>" <?php selected( isset( $apg_sms_settings['prefijo'] ) ? $apg_sms_settings['prefijo'] : 'e164', $valor_prefijo ); ?>><?php echo esc_html( $texto_prefijo ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</td>
 			</tr>
 			<tr valign="top">
 				<th scope="row" class="titledesc">
@@ -241,6 +281,126 @@ global $apg_sms_settings, $apg_sms;
 				</td>
 			</tr>
 		</table>
+
+		<?php
+		$apg_sms_whatsapp = apg_sms_pasarelas_del_canal( 'whatsapp' );
+		if ( $apg_sms_whatsapp ) :
+			?>
+		<h2><?php esc_html_e( 'WhatsApp', 'woocommerce-apg-sms-notifications' ); ?></h2>
+		<p><?php echo wp_kses( __( 'WhatsApp only lets a business write first with templates approved in WhatsApp Manager, so each message needs its own template (category <code>UTILITY</code>), its language code and one line per positional parameter: the first line fills <code>{{1}}</code>, the second <code>{{2}}</code>, and so on. You can use the same variables as in the SMS messages. A message without a template is not sent by WhatsApp.', 'woocommerce-apg-sms-notifications' ), [ 'code' => [] ] ); ?></p>
+		<table class="form-table apg-table apg-tabla-canal" data-canal="whatsapp">
+			<tr valign="top">
+				<th scope="row" class="titledesc">
+					<label for="apg_sms_settings[whatsapp]"><?php esc_html_e( 'Send WhatsApp messages:', 'woocommerce-apg-sms-notifications' ); ?></label>
+				</th>
+				<td class="forminp forminp-number"><input id="apg_sms_settings[whatsapp]" name="apg_sms_settings[whatsapp]" type="checkbox" value="1" class="apg-canal" data-canal="whatsapp" <?php checked( ! empty( $apg_sms_settings['whatsapp'] ) ); ?> tabindex="<?php echo esc_attr( $tab++ ); ?>" /></td>
+			</tr>
+			<tr valign="top" class="apg-canal-whatsapp">
+				<th scope="row" class="titledesc">
+					<label for="apg_sms_settings[servicio_whatsapp]"><?php esc_html_e( 'WhatsApp gateway:', 'woocommerce-apg-sms-notifications' ); ?></label>
+				</th>
+				<td class="forminp forminp-number">
+					<select class="wc-enhanced-select apg-pasarela" data-canal="whatsapp" id="apg_sms_settings[servicio_whatsapp]" name="apg_sms_settings[servicio_whatsapp]" tabindex="<?php echo esc_attr( $tab++ ); ?>">
+						<?php foreach ( $apg_sms_whatsapp as $id_whatsapp => $nombre_whatsapp ) : ?>
+						<option value="<?php echo esc_attr( $id_whatsapp ); ?>" <?php selected( isset( $apg_sms_settings['servicio_whatsapp'] ) ? $apg_sms_settings['servicio_whatsapp'] : '', $id_whatsapp ); ?>><?php echo esc_html( $nombre_whatsapp ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</td>
+			</tr>
+			<?php apg_sms_campos_de_proveedores( $apg_sms_whatsapp, $campos_de_proveedores, $opciones_de_proveedores, $verificacion_de_proveedores ); ?>
+			<tr valign="top" class="apg-canal-whatsapp">
+				<th scope="row" class="titledesc">
+					<label for="apg_sms_settings[modo_whatsapp]">
+						<?php esc_html_e( 'WhatsApp and SMS:', 'woocommerce-apg-sms-notifications' ); ?>
+						<span class="woocommerce-help-tip" data-tip="<?php esc_attr_e( 'Send WhatsApp as well as SMS, or send WhatsApp only and use SMS just when WhatsApp fails or the message has no template.', 'woocommerce-apg-sms-notifications' ); ?>"></span>
+					</label>
+				</th>
+				<td class="forminp forminp-number">
+					<select class="wc-enhanced-select" id="apg_sms_settings[modo_whatsapp]" name="apg_sms_settings[modo_whatsapp]" tabindex="<?php echo esc_attr( $tab++ ); ?>">
+						<?php foreach ( $opciones_de_proveedores['modo_whatsapp'] as $valor_modo => $texto_modo ) : ?>
+						<option value="<?php echo esc_attr( $valor_modo ); ?>" <?php selected( isset( $apg_sms_settings['modo_whatsapp'] ) ? $apg_sms_settings['modo_whatsapp'] : 'ademas', $valor_modo ); ?>><?php echo esc_html( $texto_modo ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</td>
+			</tr>
+			<?php
+			foreach ( $listado_de_mensajes as $clave_whatsapp => $nombre_whatsapp ) {
+				if ( 'todos' !== $clave_whatsapp ) {
+					apg_sms_campo_de_plantilla_whatsapp( $clave_whatsapp, $nombre_whatsapp );
+				}
+			}
+			foreach ( $listado_de_estados as $nombre_de_estado => $estado_personalizado ) {
+				if ( 0 !== strpos( $estado_personalizado, 'wc-' ) ) { // Los de WooCommerce ya tienen su mensaje propio
+					apg_sms_campo_de_plantilla_whatsapp( $estado_personalizado, $nombre_de_estado );
+				}
+			}
+			?>
+		</table>
+		<?php endif; ?>
+
+		<?php
+		$apg_sms_telegram_pasarelas = apg_sms_pasarelas_del_canal( 'telegram' );
+		if ( $apg_sms_telegram_pasarelas ) :
+			?>
+		<h2><?php esc_html_e( 'Telegram', 'woocommerce-apg-sms-notifications' ); ?></h2>
+		<p><?php esc_html_e( 'A Telegram bot cannot write to a phone number, only to someone who has started a chat with it. The shop owners get the new order message in the chats below, and customers get the same messages as by SMS if they join from the link shown on their order.', 'woocommerce-apg-sms-notifications' ); ?></p>
+		<table class="form-table apg-table apg-tabla-canal" data-canal="telegram">
+			<tr valign="top">
+				<th scope="row" class="titledesc">
+					<label for="apg_sms_settings[telegram]"><?php esc_html_e( 'Send Telegram messages:', 'woocommerce-apg-sms-notifications' ); ?></label>
+				</th>
+				<td class="forminp forminp-number"><input id="apg_sms_settings[telegram]" name="apg_sms_settings[telegram]" type="checkbox" value="1" class="apg-canal" data-canal="telegram" <?php checked( ! empty( $apg_sms_settings['telegram'] ) ); ?> tabindex="<?php echo esc_attr( $tab++ ); ?>" /></td>
+			</tr>
+			<?php if ( count( $apg_sms_telegram_pasarelas ) > 1 ) : ?>
+			<tr valign="top" class="apg-canal-telegram">
+				<th scope="row" class="titledesc">
+					<label for="apg_sms_settings[servicio_telegram]"><?php esc_html_e( 'Telegram gateway:', 'woocommerce-apg-sms-notifications' ); ?></label>
+				</th>
+				<td class="forminp forminp-number">
+					<select class="wc-enhanced-select apg-pasarela" data-canal="telegram" id="apg_sms_settings[servicio_telegram]" name="apg_sms_settings[servicio_telegram]" tabindex="<?php echo esc_attr( $tab++ ); ?>">
+						<?php foreach ( $apg_sms_telegram_pasarelas as $id_telegram => $nombre_telegram ) : ?>
+						<option value="<?php echo esc_attr( $id_telegram ); ?>" <?php selected( isset( $apg_sms_settings['servicio_telegram'] ) ? $apg_sms_settings['servicio_telegram'] : '', $id_telegram ); ?>><?php echo esc_html( $nombre_telegram ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</td>
+			</tr>
+			<?php endif; ?>
+			<?php apg_sms_campos_de_proveedores( $apg_sms_telegram_pasarelas, $campos_de_proveedores, $opciones_de_proveedores, $verificacion_de_proveedores ); ?>
+			<tr valign="top" class="apg-canal-telegram">
+				<th scope="row" class="titledesc">
+					<label for="apg_sms_settings[chat_telegram]">
+						<?php esc_html_e( 'Your Telegram chat ID:', 'woocommerce-apg-sms-notifications' ); ?>
+						<span class="woocommerce-help-tip" data-tip="<?php esc_attr_e( 'Where you receive the new order message. Write to your bot first. You can add several chat IDs separated by | character; group IDs start with a minus sign.', 'woocommerce-apg-sms-notifications' ); ?>"></span>
+					</label>
+				</th>
+				<td class="forminp forminp-number"><input type="text" id="apg_sms_settings[chat_telegram]" name="apg_sms_settings[chat_telegram]" size="50" value="<?php echo esc_attr( isset( $apg_sms_settings['chat_telegram'] ) ? $apg_sms_settings['chat_telegram'] : '' ); ?>" tabindex="<?php echo esc_attr( $tab++ ); ?>" /></td>
+			</tr>
+			<?php if ( ! $apg_sms_en_red ) : // Cada tienda tiene su propio webhook: los clientes se apuntan sitio a sitio ?>
+			<tr valign="top" class="apg-canal-telegram">
+				<th scope="row" class="titledesc">
+					<label for="apg_sms_settings[clientes_telegram]">
+						<?php esc_html_e( 'Let customers join:', 'woocommerce-apg-sms-notifications' ); ?>
+						<span class="woocommerce-help-tip" data-tip="<?php esc_attr_e( 'Shows a link on the order received page and on the order in My Account. A customer who opens it and presses Start gets the order messages by Telegram.', 'woocommerce-apg-sms-notifications' ); ?>"></span>
+					</label>
+				</th>
+				<td class="forminp forminp-number">
+					<input id="apg_sms_settings[clientes_telegram]" name="apg_sms_settings[clientes_telegram]" type="checkbox" value="1" <?php checked( ! empty( $apg_sms_settings['clientes_telegram'] ) ); ?> tabindex="<?php echo esc_attr( $tab++ ); ?>" />
+					<?php if ( ! empty( $apg_sms_telegram['bot'] ) ) : ?>
+					<p class="description">
+						<?php
+						// translators: %s: Telegram bot username.
+						echo esc_html( sprintf( __( 'Bot: @%s.', 'woocommerce-apg-sms-notifications' ), $apg_sms_telegram['bot'] ) );
+						echo ' ';
+						echo ! empty( $apg_sms_telegram['webhook'] ) ? esc_html__( 'Connected: customers can join.', 'woocommerce-apg-sms-notifications' ) : esc_html__( 'Not connected yet: save the settings again.', 'woocommerce-apg-sms-notifications' );
+						?>
+					</p>
+					<?php endif; ?>
+				</td>
+			</tr>
+			<?php endif; ?>
+		</table>
+		<?php endif; ?>
+		</div>
 		<p class="submit">
 			<input class="button-primary" type="submit" value="<?php esc_attr_e( 'Save Changes', 'woocommerce-apg-sms-notifications' ); ?>" name="submit" id="submit" tabindex="<?php echo esc_attr( $tab++ ); ?>"/>
 		</p>

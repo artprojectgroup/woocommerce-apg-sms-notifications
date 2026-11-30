@@ -5,9 +5,9 @@ Tags: SMS notifications, SMS gateway, SMS messages
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.5.1
+Stable tag: 4.0.0
 WC requires at least: 5.6
-WC tested up to: 11.2.1
+WC tested up to: 11.3.1
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -30,7 +30,6 @@ Add to your WooCommerce store SMS notifications to your customers when the order
  * [Clockwork](https://www.clockworksms.com/).
  * [iSMS Malaysia](http://www.isms.com.my/).
  * [LabsMobile](https://www.labsmobile.com/es).
- * [MobTexting](https://www.mobtexting.com).
  * [Moplet](https://moplet.com).
  * [MSG91](https://msg91.com/).
  * [Nexmo](https://www.nexmo.com).
@@ -55,7 +54,12 @@ Add to your WooCommerce store SMS notifications to your customers when the order
 * 100% compatible with [WPML](https://wpml.org/?aid=80296&affiliate_key=m66Ss5ps0xoS).
 * Support for custom order statuses.
 * Support for custom order numbers from [WooCommerce Sequential Order Numbers Pro](http://www.woothemes.com/products/sequential-order-numbers-pro/) plugin.
-* Automatically inserts the international prefix number, if necessary, into the customer’s phone number.
+* Normalizes phone numbers to the international E.164 format using the billing country, respecting numbers already written with + or 00. It can be turned off.
+* WhatsApp notifications through the WhatsApp Business Cloud API, with approved templates and positional parameters, in addition to SMS or instead of it with SMS as fallback.
+* Telegram notifications: new orders for the owners, and order updates for the customers who join from their order.
+* Multisite: each site has its own settings and can use the network ones instead.
+* Public gateway API: add any SMS, WhatsApp or Telegram gateway from your own plugin with the *apg_sms_gateways* filter. A documented example gateway is included.
+* Failed sends are written in the WooCommerce log, with the phone number hidden.
 * Also notifies customers by SMS when a customer note is added.
 * All messages are customizable.
 * You can choose which messages to send.
@@ -68,6 +72,8 @@ Add to your WooCommerce store SMS notifications to your customers when the order
 * Has *apg_sms_send_message* filter to prevent sending the SMS messages from third-party plugins.
 * Has *apg_sms_normalize_message* filter to prevent SMS message normalization from third-party plugins.
 * Has *apg_sms_phone_process* and *apg_sms_phone_return* filters to facilitate the phone number process from third-party plugins.
+* Has *apg_sms_phone_e164* and *apg_sms_national_lengths* filters to adjust the phone number normalization.
+* Has *apg_sms_whatsapp_template* and *apg_sms_whatsapp_api_version* filters and the *apg_sms_message_sent* action.
 * Possibility to notify multiple phone numbers via filter *apg_sms_phone_return*.
 * Once setup is fully automated.
 * Contextual help on the settings page, explaining every setting without leaving the screen.
@@ -129,6 +135,15 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 1. Screenshot of WC - APG SMS Notifications.
 
 == Changelog ==
+= 4.0.0 =
+* Public gateway API: add your own SMS, WhatsApp or Telegram gateway from another plugin with the apg_sms_gateways filter, with a documented example gateway. Altiria and Twilio already use it.
+* Fixed the international dial code: numbers are normalized to E.164 using the billing country, numbers typed with + or 00 are kept as they are, and a new setting turns it off.
+* New WhatsApp channel (WhatsApp Business Cloud API) with approved templates, in addition to SMS or instead of it with SMS as fallback.
+* New Telegram channel: new order messages for the owners and order updates for the customers who join from their order.
+* Multisite: network settings that each site can use instead of its own.
+* Failed sends are written in WooCommerce > Status > Logs.
+* Fixed empty messages when the order status changed from WP-CLI.
+* Compatible with WooCommerce 11.3.1.
 = 3.5.1 =
 * The links to the website, the documentation, the donation and the support now open in the language of whoever is looking at the screen.
 = 3.5.0 =
