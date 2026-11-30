@@ -344,7 +344,8 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 			}
 			foreach ( $listado_de_estados as $nombre_de_estado => $estado_personalizado ) {
 				if ( 0 !== strpos( $estado_personalizado, 'wc-' ) ) { // Los de WooCommerce ya tienen su mensaje propio
-					apg_sms_campo_de_plantilla_whatsapp( $estado_personalizado, $nombre_de_estado );
+					// translators: %s: Order status label.
+					apg_sms_campo_de_plantilla_whatsapp( $estado_personalizado, rtrim( sprintf( __( '%s state custom message:', 'woocommerce-apg-sms-notifications' ), $nombre_de_estado ), ':' ), 'estado' );
 				}
 			}
 			?>

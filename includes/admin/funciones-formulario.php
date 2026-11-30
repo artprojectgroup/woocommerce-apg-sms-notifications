@@ -302,18 +302,24 @@ function apg_sms_campo_de_mensaje_personalizado( $campo, $campo_cliente, $listad
 /**
  * Pinta la plantilla de WhatsApp de un mensaje: nombre, idioma y un parametro por linea.
  *
+ * La fila lleva el tipo (mensaje o estado) y su clave para que ajustes.js la muestre sólo cuando
+ * ese mensaje o ese estado personalizado están elegidos en la pestaña SMS, igual que allí: lo que no
+ * está elegido no se envía por ningún canal.
+ *
  * @param string $clave    Clave del mensaje (mensaje_recibido, un estado personalizado...).
  * @param string $etiqueta Nombre del mensaje.
+ * @param string $tipo     mensaje o estado.
  * @return void
  */
-function apg_sms_campo_de_plantilla_whatsapp( $clave, $etiqueta ) {
+function apg_sms_campo_de_plantilla_whatsapp( $clave, $etiqueta, $tipo = 'mensaje' ) {
 	global $apg_sms_settings, $tab;
 
 	$plantilla  = isset( $apg_sms_settings[ 'whatsapp_plantilla_' . $clave ] ) ? $apg_sms_settings[ 'whatsapp_plantilla_' . $clave ] : '';
 	$idioma     = isset( $apg_sms_settings[ 'whatsapp_idioma_' . $clave ] ) ? $apg_sms_settings[ 'whatsapp_idioma_' . $clave ] : '';
 	$parametros = isset( $apg_sms_settings[ 'whatsapp_parametros_' . $clave ] ) ? $apg_sms_settings[ 'whatsapp_parametros_' . $clave ] : '';
+	$tipo       = 'estado' === $tipo ? 'estado' : 'mensaje';
 	?>
-	<tr valign="top" class="apg-canal-whatsapp">
+	<tr valign="top" class="apg-canal-whatsapp apg-whatsapp-<?php echo esc_attr( $tipo ); ?>" data-clave="<?php echo esc_attr( $clave ); ?>">
 		<th scope="row" class="titledesc">
 			<label for="apg_sms_settings[whatsapp_plantilla_<?php echo esc_attr( $clave ); ?>]"><?php echo esc_html( $etiqueta ); ?>:</label>
 		</th>

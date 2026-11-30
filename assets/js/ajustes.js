@@ -14,8 +14,29 @@
 			$tabla.find( 'tr' ).slice( 1 ).toggle( activo );
 			if ( activo ) {
 				pasarela( $tabla.find( 'select.apg-pasarela' ) );
+				elegidos();
 			}
 		}
+
+		// Plantillas de WhatsApp: sólo las de los mensajes y estados personalizados elegidos en la
+		// pestaña SMS, porque lo que no está elegido no se envía por ningún canal. Sin nada elegido en
+		// los mensajes, se envían todos.
+		function elegidos() {
+			var mensajes = $( 'select.mensajes' ).val() || [];
+			var estados  = $( 'select.estados_personalizados' ).val() || [];
+			var todos    = ! mensajes.length || -1 !== mensajes.indexOf( 'todos' );
+
+			$( 'tr.apg-whatsapp-mensaje, tr.apg-whatsapp-estado' ).each( function () {
+				var $fila  = $( this );
+				var clave  = String( $fila.data( 'clave' ) );
+				var activo = $fila.closest( 'table' ).find( 'input.apg-canal' ).is( ':checked' ); // Canal apagado: todo oculto.
+				var visible = $fila.hasClass( 'apg-whatsapp-estado' ) ? -1 !== estados.indexOf( clave ) : ( todos || -1 !== mensajes.indexOf( clave ) );
+
+				$fila.toggle( activo && visible );
+			} );
+		}
+
+		$( 'select.mensajes, select.estados_personalizados' ).on( 'change', elegidos );
 
 		// Dentro de un canal, solo los campos de la pasarela elegida.
 		function pasarela( $selector ) {
