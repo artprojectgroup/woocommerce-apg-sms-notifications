@@ -95,7 +95,7 @@ class APG_SMS_Help {
 				'title' => __( 'The gateway', 'woocommerce-apg-sms-notifications' ),
 				'items' => array(
 					__( 'The plugin does not send the messages itself: it hands them to the SMS gateway you hire, and that gateway charges you for them. Nothing goes out until this part is filled in.', 'woocommerce-apg-sms-notifications' ),
-					__( 'SMS gateway', 'woocommerce-apg-sms-notifications' )       => __( 'which company sends your messages. Pick it and the screen asks for exactly what that one needs, which is usually a user and a password, or a key. No two gateways ask for the same thing.', 'woocommerce-apg-sms-notifications' ),
+					__( 'SMS gateway', 'woocommerce-apg-sms-notifications' )       => __( 'which company sends your messages. Pick it and the screen asks for exactly what that one needs, which is usually a user and a password, or a key. No two gateways ask for the same thing. Choose None to send only by WhatsApp or Telegram.', 'woocommerce-apg-sms-notifications' ),
 					__( 'Your mobile number', 'woocommerce-apg-sms-notifications' ) => __( 'the number where you want to be told about the shop, the one registered with your gateway. You can put several, separated by a vertical bar: 600000000|611111111.', 'woocommerce-apg-sms-notifications' ),
 					__( 'Your own gateway', 'woocommerce-apg-sms-notifications' )   => __( 'if yours is not on the list, a developer can add it without touching the plugin: the plugin folder includes a documented example gateway in ejemplos/apg-sms-pasarela-de-ejemplo.php.', 'woocommerce-apg-sms-notifications' ),
 				),
@@ -144,7 +144,7 @@ class APG_SMS_Help {
 			'whatsapp'  => array(
 				'title' => __( 'WhatsApp', 'woocommerce-apg-sms-notifications' ),
 				'items' => array(
-					__( 'WhatsApp only lets a business write first with templates approved by Meta. Create one per message in WhatsApp Manager, in the Utility category, and fill in here its name, its language and its parameters.', 'woocommerce-apg-sms-notifications' ),
+					__( 'In the WhatsApp tab. WhatsApp only lets a business write first with templates approved by Meta. Create one per message in WhatsApp Manager, in the Utility category, and fill in here its name, its language and its parameters.', 'woocommerce-apg-sms-notifications' ),
 					__( 'WhatsApp gateway', 'woocommerce-apg-sms-notifications' ) => __( 'the WhatsApp Business Cloud API of Meta needs the phone number ID and a permanent access token of a system user.', 'woocommerce-apg-sms-notifications' ),
 					__( 'WhatsApp and SMS', 'woocommerce-apg-sms-notifications' ) => __( 'send both, or WhatsApp only. With WhatsApp only, the SMS still goes out when WhatsApp fails or when that message has no template, so no customer is left without notice.', 'woocommerce-apg-sms-notifications' ),
 					// translators: %billing_first_name% and %id% are SMS variables and {{1}}, {{2}} WhatsApp placeholders: keep them as they are.
@@ -155,7 +155,7 @@ class APG_SMS_Help {
 			'telegram'  => array(
 				'title' => __( 'Telegram', 'woocommerce-apg-sms-notifications' ),
 				'items' => array(
-					__( 'Telegram is free, but a bot cannot write to a phone number: only to someone who has opened a chat with it. Create the bot with @BotFather and paste its token here.', 'woocommerce-apg-sms-notifications' ),
+					__( 'In the Telegram tab. Telegram is free, but a bot cannot write to a phone number: only to someone who has opened a chat with it. Create the bot with @BotFather and paste its token here. SMS, WhatsApp and Telegram can all be on at once.', 'woocommerce-apg-sms-notifications' ),
 					__( 'Your Telegram chat ID', 'woocommerce-apg-sms-notifications' ) => __( 'where you get the new order message. Write to your bot first. Several chats go separated by a vertical bar, and group chats start with a minus sign.', 'woocommerce-apg-sms-notifications' ),
 					__( 'Let customers join', 'woocommerce-apg-sms-notifications' )    => __( 'shows the customer a link on the order received page and on the order in My Account. Whoever opens it and presses Start gets the same order messages as by SMS. A bot can only serve one shop, so in a network each shop needs its own bot.', 'woocommerce-apg-sms-notifications' ),
 				),

@@ -54,7 +54,22 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 			</tr>
 		</table>
 		<?php endif; ?>
+		<?php
+		$apg_sms_whatsapp           = apg_sms_pasarelas_del_canal( 'whatsapp' );
+		$apg_sms_telegram_pasarelas = apg_sms_pasarelas_del_canal( 'telegram' );
+		?>
 		<div class="apg-ajustes-propios">
+		<input type="hidden" name="apg_sms_pestana" class="apg-pestana-activa" value="sms" />
+		<nav class="nav-tab-wrapper woo-nav-tab-wrapper apg-pestanas" aria-label="<?php esc_attr_e( 'Channels', 'woocommerce-apg-sms-notifications' ); ?>">
+			<a href="#apg-sms-pestana-sms" class="nav-tab nav-tab-active" data-pestana="sms"><?php esc_html_e( 'SMS', 'woocommerce-apg-sms-notifications' ); ?></a>
+			<?php if ( $apg_sms_whatsapp ) : ?>
+			<a href="#apg-sms-pestana-whatsapp" class="nav-tab" data-pestana="whatsapp"><?php esc_html_e( 'WhatsApp', 'woocommerce-apg-sms-notifications' ); ?></a>
+			<?php endif; ?>
+			<?php if ( $apg_sms_telegram_pasarelas ) : ?>
+			<a href="#apg-sms-pestana-telegram" class="nav-tab" data-pestana="telegram"><?php esc_html_e( 'Telegram', 'woocommerce-apg-sms-notifications' ); ?></a>
+			<?php endif; ?>
+		</nav>
+		<div id="apg-sms-pestana-sms" class="apg-pestana" data-pestana="sms">
 		<table class="form-table apg-table">
 			<tr valign="top">
 				<th scope="row" class="titledesc">
@@ -281,12 +296,10 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 				</td>
 			</tr>
 		</table>
+		</div>
 
-		<?php
-		$apg_sms_whatsapp = apg_sms_pasarelas_del_canal( 'whatsapp' );
-		if ( $apg_sms_whatsapp ) :
-			?>
-		<h2><?php esc_html_e( 'WhatsApp', 'woocommerce-apg-sms-notifications' ); ?></h2>
+		<?php if ( $apg_sms_whatsapp ) : ?>
+		<div id="apg-sms-pestana-whatsapp" class="apg-pestana" data-pestana="whatsapp">
 		<p><?php echo wp_kses( __( 'WhatsApp only lets a business write first with templates approved in WhatsApp Manager, so each message needs its own template (category <code>UTILITY</code>), its language code and one line per positional parameter: the first line fills <code>{{1}}</code>, the second <code>{{2}}</code>, and so on. You can use the same variables as in the SMS messages. A message without a template is not sent by WhatsApp.', 'woocommerce-apg-sms-notifications' ), [ 'code' => [] ] ); ?></p>
 		<table class="form-table apg-table apg-tabla-canal" data-canal="whatsapp">
 			<tr valign="top">
@@ -336,13 +349,11 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 			}
 			?>
 		</table>
+		</div>
 		<?php endif; ?>
 
-		<?php
-		$apg_sms_telegram_pasarelas = apg_sms_pasarelas_del_canal( 'telegram' );
-		if ( $apg_sms_telegram_pasarelas ) :
-			?>
-		<h2><?php esc_html_e( 'Telegram', 'woocommerce-apg-sms-notifications' ); ?></h2>
+		<?php if ( $apg_sms_telegram_pasarelas ) : ?>
+		<div id="apg-sms-pestana-telegram" class="apg-pestana" data-pestana="telegram">
 		<p><?php esc_html_e( 'A Telegram bot cannot write to a phone number, only to someone who has started a chat with it. The shop owners get the new order message in the chats below, and customers get the same messages as by SMS if they join from the link shown on their order.', 'woocommerce-apg-sms-notifications' ); ?></p>
 		<table class="form-table apg-table apg-tabla-canal" data-canal="telegram">
 			<tr valign="top">
@@ -399,6 +410,7 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 			</tr>
 			<?php endif; ?>
 		</table>
+		</div>
 		<?php endif; ?>
 		</div>
 		<p class="submit">
@@ -408,6 +420,14 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 </div>
 <script>
 	jQuery( document ).ready( function ( $ ) {
+		// Las plantillas DLT son de MSG91: sólo cuentan si la casilla marcada es la de la pasarela elegida.
+		// Antes valía cualquier casilla .dlt, oculta incluida, y las filas seguían a la vista con otra pasarela.
+		var dlt_activo = function () {
+			var servicio = $( '.servicio' ).val();
+
+			return servicio ? $( 'tr.' + servicio + ' input.dlt' ).is( ':checked' ) : false; // Sin pasarela SMS no hay plantillas DLT
+		};
+
         // Cambia los campos en función del proveedor de servicios SMS
 		$( '.servicio' ).on( 'change', function () {
 			control( $( this ).val() );
@@ -431,17 +451,16 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 				}
 			}
 
-            if ( ! $( '.dlt' ).is( ':checked' ) ) {
-                $( '.dlt' ).prop( "checked", false );
-                $( '.mensaje_dlt' ).hide();
-            }
+			if ( typeof control_dlt === 'function' ) { // En la primera llamada aún no existe: la hace ella misma al final
+				control_dlt();
+			}
 		};
 		control( $( '.servicio' ).val() );
                             
 		// Cambia los campos en función de los mensajes seleccionados
 		$( '.mensajes' ).on( 'change', function () {
 			// control_mensajes( $( this ).val() );
-			control_dlt( '.dlt' );
+			control_dlt();
 		} );
 		var control_mensajes = function ( capa ) {
 			if ( capa == '' ) {
@@ -460,7 +479,7 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 				for ( var valor_capa in capa ) {
 					if ( valor == capa[ valor_capa ] || capa[ valor_capa ] == 'todos'  ) {
 						$( '.' + valor ).show();
-                        if ( $( '.dlt' ).is( ':checked' ) ) {
+                        if ( dlt_activo() ) {
                             $( '.dlt_' + valor ).show();
                         }
 					}
@@ -504,7 +523,7 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 		// Cambia los campos en función de los estados personalizados seleccionados
 		$( '.estados_personalizados' ).on( 'change', function () {
 			// control_personalizados( $( this ).val() );
-			control_dlt( '.dlt' );
+			control_dlt();
 		} );
 		var control_personalizados = function ( capa ) {
 			var estados = new Array();
@@ -519,7 +538,7 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 				for ( var valor_capa in capa ) {
 					if ( valor == capa[ valor_capa ] ) {
 						$( '.' + valor ).show();
-                        if ( $( '.dlt' ).is( ':checked' ) ) {
+                        if ( dlt_activo() ) {
                             $( '.dlt_' + valor ).show();
                         }
 					}
@@ -531,10 +550,10 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
         // Muestra los campos DLT
 		$( '.mensaje_dlt' ).hide();        
 		$( '.dlt' ).on( 'change', function () {
-			control_dlt( '.dlt' );
+			control_dlt();
 		} );
-		var control_dlt = function ( capa ) {
-			if ( $( capa ).is( ':checked' ) ) {
+		var control_dlt = function () {
+			if ( dlt_activo() ) {
 				$( '.mensaje_dlt' ).show();
 			} else {
                 $( '.mensaje_dlt' ).hide();
@@ -548,6 +567,6 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
             } );
 		<?php endif; ?>
 		};
-		control_dlt( '.dlt' );
+		control_dlt();
     } );
 </script>

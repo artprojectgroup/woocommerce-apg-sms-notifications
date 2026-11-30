@@ -69,6 +69,9 @@ function apg_sms_guarda_ajustes_de_red() {
 
 	update_site_option( 'apg_sms_settings_red', $ajustes );
 
+	$pestana = isset( $_POST['apg_sms_pestana'] ) ? sanitize_key( wp_unslash( $_POST['apg_sms_pestana'] ) ) : ''; // Vuelve a la pestaña en la que se guardó.
+	$pestana = in_array( $pestana, [ 'whatsapp', 'telegram' ], true ) ? '#apg-sms-pestana-' . $pestana : '';
+
 	wp_safe_redirect(
 		add_query_arg(
 			[
@@ -76,7 +79,7 @@ function apg_sms_guarda_ajustes_de_red() {
 				'updated' => 'true',
 			],
 			network_admin_url( 'settings.php' )
-		)
+		) . $pestana
 	);
 	exit;
 }

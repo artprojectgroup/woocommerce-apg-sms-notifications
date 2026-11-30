@@ -172,3 +172,30 @@ table.apg-table textarea {
 		margin-top: 0px;
 	}
 }
+
+/* Pestañas SMS, WhatsApp y Telegram: sólo se ocultan cuando el JavaScript ha montado las pestañas */
+.apg-con-pestanas .apg-pestana {
+	display: none;
+}
+
+.apg-con-pestanas .apg-pestana.apg-pestana-visible {
+	display: block;
+}
+
+/* La barra de pestañas va al lado del cuadro lateral, como las tablas: el clear del ::after de
+   WordPress la estiraba hasta debajo del cuadro y dejaba un hueco del alto de éste. */
+.apg-pestanas.nav-tab-wrapper {
+	display: flow-root;
+	width: 79%;
+	max-width: 586px;
+	margin-bottom: 1em;
+}
+
+.apg-pestanas.nav-tab-wrapper::after {
+	display: none;
+}
+
+/* La explicación de cada canal, a un ancho que se lee de un vistazo */
+.apg-pestana > p {
+	max-width: 860px;
+}

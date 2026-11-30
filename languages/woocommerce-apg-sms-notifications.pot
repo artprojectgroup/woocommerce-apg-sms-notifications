@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T09:15:38+00:00\n"
+"POT-Creation-Date: 2026-11-30T11:53:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-apg-sms-notifications\n"
@@ -39,17 +39,17 @@ msgstr ""
 msgid "https://artprojectgroup.es/"
 msgstr ""
 
-#: apg-sms.php:157
+#: apg-sms.php:160
 #: includes/admin/multisitio.php:22
 msgid "APG SMS Notifications"
 msgstr ""
 
-#: apg-sms.php:157
+#: apg-sms.php:160
 #: includes/admin/multisitio.php:22
 msgid "SMS Notifications"
 msgstr ""
 
-#: apg-sms.php:505
+#: apg-sms.php:508
 msgid "This plugin requires WooCommerce to be active to run!"
 msgstr ""
 
@@ -358,135 +358,139 @@ msgstr ""
 msgid "Dismiss this notice"
 msgstr ""
 
+#: includes/admin/funciones-formulario.php:74
+msgid "None"
+msgstr ""
+
 #. translators: 1: Field label, 2: Provider name.
-#: includes/admin/funciones-formulario.php:97
+#: includes/admin/funciones-formulario.php:99
 #, php-format
 msgid "The %1$s for your account in %2$s"
 msgstr ""
 
 #. translators: %1$s: Order number.
-#: includes/admin/funciones-formulario.php:213
+#: includes/admin/funciones-formulario.php:215
 #, php-format
 msgid "Order No. %1$s received on "
 msgstr ""
 
 #. translators: %1$s: Order number.
-#: includes/admin/funciones-formulario.php:215
 #: includes/admin/funciones-formulario.php:217
-#: includes/admin/funciones-formulario.php:221
+#: includes/admin/funciones-formulario.php:219
 #: includes/admin/funciones-formulario.php:223
 #: includes/admin/funciones-formulario.php:225
 #: includes/admin/funciones-formulario.php:227
+#: includes/admin/funciones-formulario.php:229
 #, php-format
 msgid "Thank you for shopping with us! Your order No. %1$s is now: "
 msgstr ""
 
 #. translators: 1: Order number, 2: Order date.
-#: includes/admin/funciones-formulario.php:219
+#: includes/admin/funciones-formulario.php:221
 #, php-format
 msgid "Your order No. %1$s is received on %2$s. Thank you for shopping with us!"
 msgstr ""
 
 #. translators: %1$s: Order number.
-#: includes/admin/funciones-formulario.php:229
+#: includes/admin/funciones-formulario.php:231
 #, php-format
 msgid "A note has just been added to your order No. %1$s: "
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:234
+#: includes/admin/funciones-formulario.php:236
 msgid "Pending"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:235
+#: includes/admin/funciones-formulario.php:237
 msgid "Failed"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:236
+#: includes/admin/funciones-formulario.php:238
 msgid "Processing"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:237
+#: includes/admin/funciones-formulario.php:239
 msgid "Completed"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:238
+#: includes/admin/funciones-formulario.php:240
 msgid "Refunded"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:239
+#: includes/admin/funciones-formulario.php:241
 msgid "Cancelled"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:254
+#: includes/admin/funciones-formulario.php:256
 msgid "Owner custom message template ID"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:255
+#: includes/admin/funciones-formulario.php:257
 msgid "Order pending custom message template ID"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:256
+#: includes/admin/funciones-formulario.php:258
 msgid "Order failed custom message template ID"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:257
+#: includes/admin/funciones-formulario.php:259
 msgid "Order on-hold custom message template ID"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:258
+#: includes/admin/funciones-formulario.php:260
 msgid "Order processing custom message template ID"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:259
+#: includes/admin/funciones-formulario.php:261
 msgid "Order completed custom message template ID"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:260
+#: includes/admin/funciones-formulario.php:262
 msgid "Order refunded custom message template ID"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:261
+#: includes/admin/funciones-formulario.php:263
 msgid "Order cancelled custom message template ID"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:262
+#: includes/admin/funciones-formulario.php:264
 msgid "Notes custom message template ID"
 msgstr ""
 
 #. translators: The %%tokens%% below are placeholders the user can add to SMS templates.
-#: includes/admin/funciones-formulario.php:268
-#: includes/formulario.php:169
+#: includes/admin/funciones-formulario.php:270
+#: includes/formulario.php:184
 msgid "You can customize your message. Remember that you can use these variables: %%id%%, %%order_key%%, %%billing_first_name%%, %%billing_last_name%%, %%billing_company%%, %%billing_address_1%%, %%billing_address_2%%, %%billing_city%%, %%billing_postcode%%, %%billing_country%%, %%billing_state%%, %%billing_email%%, %%billing_phone%%, %%shipping_first_name%%, %%shipping_last_name%%, %%shipping_company%%, %%shipping_address_1%%, %%shipping_address_2%%, %%shipping_city%%, %%shipping_postcode%%, %%shipping_country%%, %%shipping_state%%, %%shipping_method%%, %%shipping_method_title%%, %%payment_method%%, %%payment_method_title%%, %%order_discount%%, %%cart_discount%%, %%order_tax%%, %%order_shipping%%, %%order_shipping_tax%%, %%order_total%%, %%status%%, %%prices_include_tax%%, %%tax_display_cart%%, %%display_totals_ex_tax%%, %%display_cart_ex_tax%%, %%order_date%%, %%modified_date%%, %%customer_message%%, %%customer_note%%, %%post_status%%, %%shop_name%%, %%order_product%% and %%note%%."
 msgstr ""
 
 #. translators: %s: Custom message label.
-#: includes/admin/funciones-formulario.php:270
 #: includes/admin/funciones-formulario.php:272
+#: includes/admin/funciones-formulario.php:274
 #, php-format
 msgid "%s:"
 msgstr ""
 
 #. translators: %s: Custom message label.
 #. translators: %s: Order status label.
-#: includes/admin/funciones-formulario.php:274
-#: includes/formulario.php:184
+#: includes/admin/funciones-formulario.php:276
+#: includes/formulario.php:199
 #, php-format
 msgid "Template ID for %s"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:319
+#: includes/admin/funciones-formulario.php:321
 msgid "template name"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:319
+#: includes/admin/funciones-formulario.php:321
 msgid "Template name"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:320
+#: includes/admin/funciones-formulario.php:322
 msgid "Template language"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:322
+#: includes/admin/funciones-formulario.php:324
 msgid "Template parameters, one per line"
 msgstr ""
 
@@ -511,38 +515,73 @@ msgstr ""
 msgid "Mobile number:"
 msgstr ""
 
-#: includes/admin/proveedores.php:497
+#: includes/admin/proveedores.php:498
 msgid "Message: "
 msgstr ""
 
-#: includes/admin/proveedores.php:499
-msgid "WhatsApp template: "
-msgstr ""
-
+#: includes/admin/proveedores.php:498
 #: includes/admin/proveedores.php:502
-msgid "Arguments: "
+#: includes/admin/proveedores.php:511
+msgid "hidden"
 msgstr ""
 
 #: includes/admin/proveedores.php:504
+msgid "WhatsApp template: "
+msgstr ""
+
+#: includes/admin/proveedores.php:507
+msgid "Arguments: "
+msgstr ""
+
+#: includes/admin/proveedores.php:513
 msgid "Gateway answer: "
 msgstr ""
 
-#: includes/admin/proveedores.php:506
+#: includes/admin/proveedores.php:515
 msgid "Result: "
 msgstr ""
 
-#: includes/admin/telegram.php:89
+#: includes/admin/telegram.php:91
 msgid "Telegram: the bot token is not valid."
 msgstr ""
 
 #. translators: %s: Order number.
-#: includes/admin/telegram.php:209
+#: includes/admin/telegram.php:211
 #, php-format
 msgid "Done. You will receive the updates of order %s here."
 msgstr ""
 
-#: includes/admin/telegram.php:234
+#: includes/admin/telegram.php:236
 msgid "Get the updates of this order on Telegram"
+msgstr ""
+
+#: includes/api.php:58
+msgid "Unknown channel."
+msgstr ""
+
+#: includes/api.php:61
+msgid "The message is empty."
+msgstr ""
+
+#: includes/api.php:81
+msgid "There is no gateway configured for this channel."
+msgstr ""
+
+#: includes/api.php:88
+#: includes/pasarelas/class-apg-sms-gateway-telegram.php:64
+msgid "The Telegram chat ID is not valid."
+msgstr ""
+
+#: includes/api.php:93
+msgid "The phone number is not valid."
+msgstr ""
+
+#: includes/api.php:101
+msgid "WhatsApp needs an approved template: pass its name and language."
+msgstr ""
+
+#: includes/api.php:112
+msgid "The configured gateway is not available."
 msgstr ""
 
 #: includes/clases/class-apg-sms-gateway.php:133
@@ -578,7 +617,7 @@ msgid "SMS gateway"
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:98
-msgid "which company sends your messages. Pick it and the screen asks for exactly what that one needs, which is usually a user and a password, or a key. No two gateways ask for the same thing."
+msgid "which company sends your messages. Pick it and the screen asks for exactly what that one needs, which is usually a user and a password, or a key. No two gateways ask for the same thing. Choose None to send only by WhatsApp or Telegram."
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:99
@@ -710,7 +749,7 @@ msgid "An order waiting for a bank transfer is the one case where sending the me
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:139
-#: includes/formulario.php:233
+#: includes/formulario.php:248
 msgid "Order on-hold delay (minutes)"
 msgstr ""
 
@@ -719,7 +758,7 @@ msgid "waits those minutes before writing, and only writes if the order is still
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:140
-#: includes/formulario.php:243
+#: includes/formulario.php:258
 msgid "Order on-hold timer (hours)"
 msgstr ""
 
@@ -728,12 +767,12 @@ msgid "repeats the message every so many hours while the order stays on hold. Le
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:145
-#: includes/formulario.php:289
+#: includes/formulario.php:66
 msgid "WhatsApp"
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:147
-msgid "WhatsApp only lets a business write first with templates approved by Meta. Create one per message in WhatsApp Manager, in the Utility category, and fill in here its name, its language and its parameters."
+msgid "In the WhatsApp tab. WhatsApp only lets a business write first with templates approved by Meta. Create one per message in WhatsApp Manager, in the Utility category, and fill in here its name, its language and its parameters."
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:148
@@ -764,12 +803,12 @@ msgid "one line per parameter of the template: the first line fills {{1}}, the s
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:156
-#: includes/formulario.php:345
+#: includes/formulario.php:69
 msgid "Telegram"
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:158
-msgid "Telegram is free, but a bot cannot write to a phone number: only to someone who has opened a chat with it. Create the bot with @BotFather and paste its token here."
+msgid "In the Telegram tab. Telegram is free, but a bot cannot write to a phone number: only to someone who has opened a chat with it. Create the bot with @BotFather and paste its token here. SMS, WhatsApp and Telegram can all be on at once."
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:159
@@ -860,193 +899,201 @@ msgstr ""
 msgid "Check to use the settings saved in Network Admin > Settings > SMS Notifications. Uncheck to give this site its own settings."
 msgstr ""
 
-#: includes/formulario.php:62
-msgid "<abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr> gateway:"
-msgstr ""
-
 #: includes/formulario.php:63
-msgid "Select your SMS gateway"
+msgid "Channels"
 msgstr ""
 
-#: includes/formulario.php:76
-msgid "Your mobile number:"
+#: includes/formulario.php:64
+msgid "SMS"
 msgstr ""
 
 #: includes/formulario.php:77
-msgid "The mobile number registered in your SMS gateway account and where you receive the SMS messages. You can add multiple mobile numbers separated by | character. Example: xxxxxxxxx|yyyyyyyyy"
+msgid "<abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr> gateway:"
 msgstr ""
 
-#: includes/formulario.php:85
-msgid "New order notification:"
-msgstr ""
-
-#: includes/formulario.php:86
-msgid "Check if you want to receive an SMS message when there is a new order"
+#: includes/formulario.php:78
+msgid "Select your SMS gateway"
 msgstr ""
 
 #: includes/formulario.php:91
-msgid "Send international <abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr>?:"
+msgid "Your mobile number:"
 msgstr ""
 
 #: includes/formulario.php:92
-msgid "Check if you want to send international SMS messages"
-msgstr ""
-
-#: includes/formulario.php:99
-msgid "Phone number format:"
+msgid "The mobile number registered in your SMS gateway account and where you receive the SMS messages. You can add multiple mobile numbers separated by | character. Example: xxxxxxxxx|yyyyyyyyy"
 msgstr ""
 
 #: includes/formulario.php:100
-msgid "The international format adds the country code of the billing country (or of your shop) to national numbers, and respects numbers already written with + or 00. Choose the other option if your gateway expects the number exactly as it was typed."
+msgid "New order notification:"
+msgstr ""
+
+#: includes/formulario.php:101
+msgid "Check if you want to receive an SMS message when there is a new order"
+msgstr ""
+
+#: includes/formulario.php:106
+msgid "Send international <abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr>?:"
+msgstr ""
+
+#: includes/formulario.php:107
+msgid "Check if you want to send international SMS messages"
 msgstr ""
 
 #: includes/formulario.php:114
-msgid "Send <abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr> to shipping mobile?:"
+msgid "Phone number format:"
 msgstr ""
 
 #: includes/formulario.php:115
+msgid "The international format adds the country code of the billing country (or of your shop) to national numbers, and respects numbers already written with + or 00. Choose the other option if your gateway expects the number exactly as it was typed."
+msgstr ""
+
+#: includes/formulario.php:129
+msgid "Send <abbr title=\"Short Message Service\" lang=\"en\">SMS</abbr> to shipping mobile?:"
+msgstr ""
+
+#: includes/formulario.php:130
 msgid "Check if you want to send SMS messages to shipping mobile numbers, only if it is different from billing mobile number"
 msgstr ""
 
-#: includes/formulario.php:123
+#: includes/formulario.php:138
 msgid "Shipping mobile field:"
 msgstr ""
 
-#: includes/formulario.php:124
+#: includes/formulario.php:139
 msgid "Select the shipping mobile field"
 msgstr ""
 
-#: includes/formulario.php:136
+#: includes/formulario.php:151
 msgid "order_product variable full details:"
 msgstr ""
 
-#: includes/formulario.php:137
+#: includes/formulario.php:152
 msgid "Check if you want to send the SMS messages with full order product information"
 msgstr ""
 
-#: includes/formulario.php:146
+#: includes/formulario.php:161
 msgid "Custom Order Statuses & Actions:"
 msgstr ""
 
-#: includes/formulario.php:147
+#: includes/formulario.php:162
 msgid "Select your own statuses."
-msgstr ""
-
-#. translators: %s: Order status label.
-#: includes/formulario.php:167
-#, php-format
-msgid "%s state custom message:"
 msgstr ""
 
 #. translators: %s: Order status label.
 #: includes/formulario.php:182
 #, php-format
+msgid "%s state custom message:"
+msgstr ""
+
+#. translators: %s: Order status label.
+#: includes/formulario.php:197
+#, php-format
 msgid "%s state custom message template ID:"
 msgstr ""
 
-#: includes/formulario.php:197
+#: includes/formulario.php:212
 msgid "Custom variables:"
 msgstr ""
 
-#: includes/formulario.php:198
+#: includes/formulario.php:213
 msgid "You can add your own variables. Each variable must be entered onto a new line without percentage character ( % ). Example: <code>_custom_variable_name</code><br /><code>_another_variable_name</code>."
 msgstr ""
 
-#: includes/formulario.php:207
+#: includes/formulario.php:222
 msgid "Send only these messages:"
 msgstr ""
 
-#: includes/formulario.php:208
+#: includes/formulario.php:223
 msgid "Select what messages do you want to send"
 msgstr ""
 
-#: includes/formulario.php:234
+#: includes/formulario.php:249
 msgid "Send this message after X minutes, if the order is still on-hold, instead of sending it immediately."
 msgstr ""
 
-#: includes/formulario.php:244
+#: includes/formulario.php:259
 msgid "You can timer this message every X hours. Leave blank to disable."
 msgstr ""
 
-#: includes/formulario.php:267
+#: includes/formulario.php:282
 msgid "Send debug information?:"
 msgstr ""
 
-#: includes/formulario.php:268
+#: includes/formulario.php:283
 msgid "Check if you want to receive debug information from your SMS gateway"
 msgstr ""
 
-#: includes/formulario.php:276
+#: includes/formulario.php:291
 msgid "email address:"
 msgstr ""
 
-#: includes/formulario.php:277
+#: includes/formulario.php:292
 msgid "Add an email address where you want to receive the debug information"
 msgstr ""
 
-#: includes/formulario.php:290
+#: includes/formulario.php:303
 msgid "WhatsApp only lets a business write first with templates approved in WhatsApp Manager, so each message needs its own template (category <code>UTILITY</code>), its language code and one line per positional parameter: the first line fills <code>{{1}}</code>, the second <code>{{2}}</code>, and so on. You can use the same variables as in the SMS messages. A message without a template is not sent by WhatsApp."
 msgstr ""
 
-#: includes/formulario.php:294
+#: includes/formulario.php:307
 msgid "Send WhatsApp messages:"
 msgstr ""
 
-#: includes/formulario.php:300
+#: includes/formulario.php:313
 msgid "WhatsApp gateway:"
 msgstr ""
 
-#: includes/formulario.php:314
+#: includes/formulario.php:327
 msgid "WhatsApp and SMS:"
 msgstr ""
 
-#: includes/formulario.php:315
+#: includes/formulario.php:328
 msgid "Send WhatsApp as well as SMS, or send WhatsApp only and use SMS just when WhatsApp fails or the message has no template."
 msgstr ""
 
-#: includes/formulario.php:346
+#: includes/formulario.php:357
 msgid "A Telegram bot cannot write to a phone number, only to someone who has started a chat with it. The shop owners get the new order message in the chats below, and customers get the same messages as by SMS if they join from the link shown on their order."
 msgstr ""
 
-#: includes/formulario.php:350
+#: includes/formulario.php:361
 msgid "Send Telegram messages:"
 msgstr ""
 
-#: includes/formulario.php:357
+#: includes/formulario.php:368
 msgid "Telegram gateway:"
 msgstr ""
 
-#: includes/formulario.php:372
+#: includes/formulario.php:383
 msgid "Your Telegram chat ID:"
 msgstr ""
 
-#: includes/formulario.php:373
+#: includes/formulario.php:384
 msgid "Where you receive the new order message. Write to your bot first. You can add several chat IDs separated by | character; group IDs start with a minus sign."
 msgstr ""
 
-#: includes/formulario.php:382
+#: includes/formulario.php:393
 msgid "Let customers join:"
 msgstr ""
 
-#: includes/formulario.php:383
+#: includes/formulario.php:394
 msgid "Shows a link on the order received page and on the order in My Account. A customer who opens it and presses Start gets the order messages by Telegram."
 msgstr ""
 
 #. translators: %s: Telegram bot username.
-#: includes/formulario.php:392
+#: includes/formulario.php:403
 #, php-format
 msgid "Bot: @%s."
 msgstr ""
 
-#: includes/formulario.php:394
+#: includes/formulario.php:405
 msgid "Connected: customers can join."
 msgstr ""
 
-#: includes/formulario.php:394
+#: includes/formulario.php:405
 msgid "Not connected yet: save the settings again."
 msgstr ""
 
-#: includes/formulario.php:405
+#: includes/formulario.php:417
 msgid "Save Changes"
 msgstr ""
 
@@ -1056,10 +1103,6 @@ msgstr ""
 
 #: includes/pasarelas/class-apg-sms-gateway-telegram.php:50
 msgid "The token @BotFather gives you when you create the bot."
-msgstr ""
-
-#: includes/pasarelas/class-apg-sms-gateway-telegram.php:64
-msgid "The Telegram chat ID is not valid."
 msgstr ""
 
 #: includes/pasarelas/class-apg-sms-gateway-telegram.php:90

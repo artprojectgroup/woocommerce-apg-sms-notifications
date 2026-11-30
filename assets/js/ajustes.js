@@ -46,6 +46,42 @@
 			canal( $tabla );
 		} );
 
+		// Pestañas SMS, WhatsApp y Telegram. Son un solo formulario: guardar guarda las tres. Sin
+		// JavaScript se ven las tres seguidas, porque la clase apg-con-pestanas la pone este código.
+		var $pestanas = $( '.apg-pestanas' );
+
+		function pestana( nombre ) {
+			var $enlace = $pestanas.find( 'a[data-pestana="' + nombre + '"]' );
+
+			if ( ! $enlace.length ) {
+				$enlace = $pestanas.find( 'a' ).first();
+				nombre  = $enlace.data( 'pestana' );
+			}
+			$pestanas.find( 'a' ).removeClass( 'nav-tab-active' ).attr( 'aria-selected', 'false' );
+			$enlace.addClass( 'nav-tab-active' ).attr( 'aria-selected', 'true' );
+			$( '.apg-pestana' ).removeClass( 'apg-pestana-visible' );
+			$( '.apg-pestana[data-pestana="' + nombre + '"]' ).addClass( 'apg-pestana-visible' );
+			$( 'input.apg-pestana-activa' ).val( nombre );
+
+			// Al guardar, options.php vuelve a la dirección de _wp_http_referer: se lleva la pestaña.
+			var $referer = $( 'input[name="_wp_http_referer"]' );
+			if ( $referer.length ) {
+				$referer.val( $referer.val().split( '#' )[ 0 ] + '#apg-sms-pestana-' + nombre );
+			}
+		}
+
+		if ( $pestanas.length ) {
+			$( '.apg-ajustes-propios' ).addClass( 'apg-con-pestanas' );
+			$pestanas.on( 'click', 'a', function ( evento ) {
+				evento.preventDefault();
+				pestana( $( this ).data( 'pestana' ) );
+				if ( window.history && window.history.replaceState ) {
+					window.history.replaceState( null, '', '#apg-sms-pestana-' + $( this ).data( 'pestana' ) );
+				}
+			} );
+			pestana( ( window.location.hash || '' ).replace( '#apg-sms-pestana-', '' ) || 'sms' );
+		}
+
 		// Red: si el sitio usa los ajustes de la red, los propios no se editan.
 		function red() {
 			$( '.apg-ajustes-propios' ).toggle( ! $( 'input.apg-red' ).is( ':checked' ) );

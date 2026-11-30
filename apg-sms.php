@@ -60,6 +60,9 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_network_only_plugin
 	include_once( 'includes/pasarelas/class-apg-sms-gateway-whatsapp-cloud.php' );
 	include_once( 'includes/pasarelas/class-apg-sms-gateway-telegram.php' );
 
+	// API pública: apg_sms_send() y apg_sms_channel_ready() para otros plugins
+	include_once( 'includes/api.php' );
+
 	// Telegram: alta de clientes por el bot. Multisitio: ajustes de la red.
 	include_once( 'includes/admin/telegram.php' );
 	include_once( 'includes/admin/multisitio.php' );

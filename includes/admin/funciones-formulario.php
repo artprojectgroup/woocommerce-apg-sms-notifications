@@ -68,9 +68,11 @@ $listado_de_mensajes = apg_sms_listado_de_mensajes_disponibles();
  */
 function apg_sms_listado_de_proveedores( $listado_de_proveedores ) {
 	global $apg_sms_settings;
-	
+
+	$chequea = isset( $apg_sms_settings['servicio'] ) ? $apg_sms_settings['servicio'] : '';
+	// Ninguna: la tienda avisa sólo por WhatsApp o por Telegram. Se guarda vacía, como si no estuviera configurada.
+	echo '<option value=""' . selected( $chequea, '', false ) . '>' . esc_html__( 'None', 'woocommerce-apg-sms-notifications' ) . '</option>' . PHP_EOL;
 	foreach ( $listado_de_proveedores as $valor => $proveedor ) {
-		$chequea = isset( $apg_sms_settings['servicio'] ) ? $apg_sms_settings['servicio'] : '';
 		echo '<option value="' . esc_attr( $valor ) . '"' . selected( $chequea, $valor, false ) . '>' . esc_html( $proveedor ) . '</option>' . PHP_EOL;
 	}
 }

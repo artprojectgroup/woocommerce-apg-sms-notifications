@@ -494,14 +494,23 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 	$destinatario   = isset( $apg_sms_settings[ 'campo_debug' ] ) ? sanitize_email( $apg_sms_settings[ 'campo_debug' ] ) : '';
 	if ( isset( $apg_sms_settings[ 'debug' ] ) && $apg_sms_settings[ 'debug' ] == "1" && is_email( $destinatario ) ) {
 		$correo	= __( 'Mobile number:', 'woocommerce-apg-sms-notifications' ) . "\r\n" . $telefono . "\r\n\r\n";
-		$correo	.= __( 'Message: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . $mensaje . "\r\n\r\n"; 
+		$reservado = ! empty( $contexto['sensitive'] ); // apg_sms_send() con 'sensitive': un código de un solo uso no viaja por correo
+		$correo	.= __( 'Message: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . ( $reservado ? '[' . __( 'hidden', 'woocommerce-apg-sms-notifications' ) . ']' : $mensaje ) . "\r\n\r\n"; 
         if ( ! empty( $contexto['template'] ) ) {
-            $correo	.= __( 'WhatsApp template: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . wp_json_encode( $contexto['template'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) . "\r\n\r\n";
+            $plantilla_informe = $contexto['template'];
+            if ( $reservado && isset( $plantilla_informe['parameters'] ) ) {
+                $plantilla_informe['parameters'] = '[' . __( 'hidden', 'woocommerce-apg-sms-notifications' ) . ']';
+            }
+            $correo	.= __( 'WhatsApp template: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . wp_json_encode( $plantilla_informe, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) . "\r\n\r\n";
         }
-        if ( isset( $argumentos ) ) {
+        if ( isset( $argumentos ) && ! $reservado ) { // Algunas pasarelas antiguas llevan el texto dentro de los argumentos
             $correo	.= __( 'Arguments: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . wp_json_encode( apg_sms_oculta_credenciales( $argumentos ), JSON_PRETTY_PRINT );
         }
-		$correo	.= __( 'Gateway answer: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . wp_json_encode( is_wp_error( $respuesta ) ? $respuesta->get_error_message() : $respuesta, JSON_PRETTY_PRINT );
+		$respuesta_informe = wp_json_encode( is_wp_error( $respuesta ) ? $respuesta->get_error_message() : $respuesta, JSON_PRETTY_PRINT );
+		if ( $reservado && '' !== (string) $mensaje ) { // Por si la pasarela devuelve el texto en su respuesta
+			$respuesta_informe = str_replace( array_unique( [ $mensaje, trim( (string) wp_json_encode( $mensaje ), '"' ), rawurlencode( $mensaje ), urlencode( $mensaje ) ] ), '[' . __( 'hidden', 'woocommerce-apg-sms-notifications' ) . ']', (string) $respuesta_informe );
+		}
+		$correo	.= __( 'Gateway answer: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . $respuesta_informe;
 		if ( is_wp_error( $resultado ) ) {
 			$correo	.= "\r\n\r\n" . __( 'Result: ', 'woocommerce-apg-sms-notifications' ) . "\r\n" . $resultado->get_error_code() . ': ' . $resultado->get_error_message();
 		}

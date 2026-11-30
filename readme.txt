@@ -56,9 +56,11 @@ Add to your WooCommerce store SMS notifications to your customers when the order
 * Support for custom order numbers from [WooCommerce Sequential Order Numbers Pro](http://www.woothemes.com/products/sequential-order-numbers-pro/) plugin.
 * Normalizes phone numbers to the international E.164 format using the billing country, respecting numbers already written with + or 00. It can be turned off.
 * WhatsApp notifications through the WhatsApp Business Cloud API, with approved templates and positional parameters, in addition to SMS or instead of it with SMS as fallback.
+* SMS, WhatsApp and Telegram in their own tabs, all three at once if you like, or no SMS gateway at all to send only by WhatsApp or Telegram.
 * Telegram notifications: new orders for the owners, and order updates for the customers who join from their order.
 * Multisite: each site has its own settings and can use the network ones instead.
 * Public gateway API: add any SMS, WhatsApp or Telegram gateway from your own plugin with the *apg_sms_gateways* filter. A documented example gateway is included.
+* Public functions *apg_sms_send()* and *apg_sms_channel_ready()* to send one-off messages from other plugins through the configured gateway.
 * Failed sends are written in the WooCommerce log, with the phone number hidden.
 * Also notifies customers by SMS when a customer note is added.
 * All messages are customizable.
@@ -132,7 +134,9 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 *In any case **Art Project Group** does not provide any kind of free technical support.*
 
 == Screenshots ==
-1. Screenshot of WC - APG SMS Notifications.
+1. SMS tab: the gateway, who gets a message and the message for each order status.
+2. WhatsApp tab: the WhatsApp Business Cloud API and the approved template of each message.
+3. Telegram tab: the bot, the owner chats and customer sign-up from the order.
 
 == Changelog ==
 = 4.0.0 =
@@ -143,6 +147,9 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 * Multisite: network settings that each site can use instead of its own.
 * Failed sends are written in WooCommerce > Status > Logs.
 * Fixed empty messages when the order status changed from WP-CLI.
+* Public functions apg_sms_send() and apg_sms_channel_ready() to send one-off messages from other plugins, with an option to keep the text out of the debug email.
+* Fixed the MSG91 DLT template ID fields showing up with other gateways.
+* Settings in SMS, WhatsApp and Telegram tabs, and a None option in the SMS gateway selector to send only by WhatsApp or Telegram.
 * Compatible with WooCommerce 11.3.1.
 = 3.5.1 =
 * The links to the website, the documentation, the donation and the support now open in the language of whoever is looking at the screen.

@@ -67,9 +67,11 @@ Añade a tu tienda WooCommerce notificaciones SMS a tus clientes cuando cambie e
 - Soporte para los números de pedido personalizados del plugin [WooCommerce Sequential Order Numbers Pro](http://www.woothemes.com/products/sequential-order-numbers-pro/).
 - Normaliza los números de teléfono al formato internacional E.164 con el país de facturación, respetando los que ya se escribieron con + o 00. Se puede desactivar.
 - Avisos por WhatsApp con la WhatsApp Business Cloud API, con plantillas aprobadas y parámetros posicionales, además del SMS o en su lugar con el SMS como respaldo.
+- SMS, WhatsApp y Telegram en pestañas propias, los tres a la vez si quieres, o sin pasarela SMS para avisar sólo por WhatsApp o por Telegram.
 - Avisos por Telegram: los pedidos nuevos para los propietarios y los cambios de pedido para los clientes que se apunten desde su pedido.
 - Multisitio: cada sitio tiene sus propios ajustes y puede usar los de la red.
 - API pública de pasarelas: añade cualquier pasarela de SMS, WhatsApp o Telegram desde tu propio plugin con el filtro *apg_sms_gateways*. Incluye una pasarela de ejemplo documentada.
+- Funciones públicas *apg_sms_send()* y *apg_sms_channel_ready()* para enviar mensajes sueltos desde otros plugins por la pasarela configurada.
 - Los envíos fallidos quedan en el registro de WooCommerce, con el número oculto.
 - También notifica por SMS las notas a los clientes.
 - Todos los mensajes son personalizables.
@@ -164,6 +166,9 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 - Multisitio: ajustes de la red que cada sitio puede usar en lugar de los suyos.
 - Los envíos fallidos quedan en WooCommerce > Estado > Registros.
 - Corregidos los mensajes vacíos cuando el estado del pedido cambiaba desde WP-CLI.
+- Funciones públicas apg_sms_send() y apg_sms_channel_ready() para enviar mensajes sueltos desde otros plugins, con la opción de dejar el texto fuera del correo de depuración.
+- Corregidos los campos de ID de plantilla DLT de MSG91, que aparecían con otras pasarelas.
+- Ajustes en pestañas SMS, WhatsApp y Telegram, y opción Ninguna en el selector de pasarela SMS para avisar sólo por WhatsApp o por Telegram.
 - Compatible con WooCommerce 11.3.1.
 
 ### 3.5.1
