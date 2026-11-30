@@ -3,45 +3,6 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Comprueba si el proveedor necesita prefijo internacional.
- *
- * @param string $servicio Identificador del proveedor.
- * @return bool True si requiere prefijo, false en caso contrario.
- */
-function apg_sms_prefijo( $servicio ) {
-	$prefijo = [ 
-		"adlinks",
-		"altiria",
-		"bulkgate",
-		"bulksms",
-		"clickatell",
-		"clockwork",
-		"isms",
-		"labsmobile",
-		"moplet",
-		"msg91",
-		"nexmo",
-		"plivo",
-		"routee",
-		"sendsms",
-		"sipdiscount",
-		"smscx",
-		"smscountry",
-		"smsdiscount",
-		"smslane",
-		"springedge",
-		"twilio",
-		"twizo",
-		"voipbuster",
-		"voipbusterpro",
-		"voipstunt",
-    ];
-	$prefijo = array_merge( $prefijo, array_keys( APG_SMS_Gateways::all() ) );
-
-	return in_array( $servicio, $prefijo, true );
-}
-
-/**
  * Normaliza el texto del mensaje eliminando caracteres especiales.
  *
  * @param string $mensaje Mensaje original.
@@ -159,8 +120,7 @@ function apg_sms_codifica_el_mensaje( $mensaje ) {
 		'msg91',
 	];
 	$proveedor		= isset( $apg_sms_settings[ 'servicio' ] ) ? $apg_sms_settings[ 'servicio' ] : '';
-	$mensaje_limpio	= html_entity_decode( $mensaje, ENT_QUOTES, "UTF-8" );
-	$mensaje_final	= ( in_array( $proveedor, $no_urlencode, true ) ) ? $mensaje_limpio : urlencode( $mensaje_limpio );
+	$mensaje_final	= ( in_array( $proveedor, $no_urlencode, true ) ) ? $mensaje : urlencode( $mensaje ); // Ya llega decodificado de apg_sms_envia_por()
 
 	return apply_filters( 'apg_sms_message_return', $mensaje_final, $mensaje );
 }
@@ -196,9 +156,8 @@ function apg_sms_procesa_el_telefono( $pedido, $telefono, $servicio, $propietari
 		if ( $propietario ) { // El del dueño se escribe en los ajustes: su país es el de la tienda.
 			$pais = $pais_tienda;
 		} else {
-			$billing_country	= is_callable( [ $pedido, 'get_billing_country' ] ) ? $pedido->get_billing_country() : $pedido->billing_country;
-			$shipping_country	= is_callable( [ $pedido, 'get_shipping_country' ] ) ? $pedido->get_shipping_country() : $pedido->shipping_country;
-			$pais				= ( $envio && $shipping_country ) ? $shipping_country : $billing_country;
+			$shipping_country	= $pedido->get_shipping_country();
+			$pais				= ( $envio && $shipping_country ) ? $shipping_country : $pedido->get_billing_country();
 			$pais				= $pais ? $pais : $pais_tienda; // Sin país de facturación, el de la tienda.
 		}
 
@@ -216,6 +175,115 @@ function apg_sms_procesa_el_telefono( $pedido, $telefono, $servicio, $propietari
 
 	// Permitir que otros plugins modifiquen el teléfono devuelto
 	return apply_filters( 'apg_sms_phone_return', $telefono_procesado, $pedido, $telefono, $servicio, $propietario, $envio );
+}
+
+/**
+ * Mensajes elegidos en «Send only these messages». Sin nada elegido se envian todos, que es lo que
+ * muestra el formulario en ese caso.
+ *
+ * @param array<string,mixed> $ajustes Ajustes.
+ * @return array<int,string>
+ */
+function apg_sms_mensajes_elegidos( $ajustes ) {
+	$elegidos = ( isset( $ajustes['mensajes'] ) && is_array( $ajustes['mensajes'] ) ) ? $ajustes['mensajes'] : [];
+
+	return $elegidos ? $elegidos : [ 'todos' ];
+}
+
+/**
+ * Texto guardado de un mensaje, traducido con WPML si esta activo.
+ *
+ * Va escapado con esc_textarea() porque asi se registra en WPML (apg_registra_wpml()), y la
+ * traduccion se busca por ese mismo texto. apg_sms_envia_por() lo decodifica antes de enviarlo.
+ *
+ * @param array<string,mixed> $ajustes Ajustes.
+ * @param string              $clave   Clave del mensaje (mensaje_recibido, un estado personalizado...).
+ * @return string
+ */
+function apg_sms_texto_del_mensaje( $ajustes, $clave ) {
+	global $wpml_activo;
+
+	$texto = esc_textarea( isset( $ajustes[ $clave ] ) ? (string) $ajustes[ $clave ] : '' );
+	if ( ! $wpml_activo ) {
+		return $texto;
+	}
+	if ( apg_sms_wpml_cadenas_antiguas() ) { // API de cadenas de String Translation
+		return icl_translate( 'apg_sms', $clave, $texto );
+	}
+
+	return apply_filters( 'wpml_translate_single_string', $texto, 'apg_sms', $clave ); // WPML 3.2 o superior
+}
+
+/**
+ * Telefonos del propietario, separados por | en los ajustes, ya en el formato de la pasarela.
+ *
+ * @param WC_Order            $pedido  Pedido.
+ * @param array<string,mixed> $ajustes Ajustes.
+ * @return array<int,string>
+ */
+function apg_sms_telefonos_del_propietario( $pedido, $ajustes ) {
+	$telefonos = [];
+	foreach ( explode( '|', (string) $ajustes['telefono'] ) as $telefono ) {
+		$telefonos = array_merge( $telefonos, (array) apg_sms_procesa_el_telefono( $pedido, $telefono, $ajustes['servicio'], true ) ); // apg_sms_phone_return puede devolver varios
+	}
+
+	return array_values( array_filter( $telefonos ) );
+}
+
+/**
+ * Valor del campo elegido como movil de envio.
+ *
+ * Los campos de WooCommerce se leen con su getter (shipping_phone es una propiedad del pedido, no
+ * un metadato). Los que anaden otros plugins al checkout los guarda WooCommerce como metadato con
+ * guion bajo delante; algunos plugins los guardan sin el.
+ *
+ * @param WC_Order $pedido Pedido.
+ * @param string   $campo  Campo elegido en los ajustes.
+ * @return string
+ */
+function apg_sms_campo_de_envio( $pedido, $campo ) {
+	$campo = (string) $campo;
+	if ( '' === $campo ) {
+		return '';
+	}
+	if ( 0 === strpos( $campo, 'shipping_' ) && is_callable( [ $pedido, 'get_' . $campo ] ) ) {
+		return (string) $pedido->{ 'get_' . $campo }();
+	}
+	$valor = $pedido->get_meta( '_' . $campo, true );
+	if ( '' === $valor || null === $valor ) {
+		$valor = $pedido->get_meta( $campo, true );
+	}
+
+	return is_scalar( $valor ) ? (string) $valor : '';
+}
+
+/**
+ * Envia un mensaje al cliente: a sus telefonos de facturacion y de envio (si no es internacional o
+ * se permite) y a su chat de Telegram, que no depende del pais.
+ *
+ * @param array<string,mixed> $ajustes  Ajustes completos.
+ * @param WC_Order            $pedido   Pedido.
+ * @param string              $mensaje  Mensaje ya con las variables sustituidas.
+ * @param string              $estado   Estado del pedido o mensaje_nota.
+ * @param array<string,mixed> $contexto Datos del envio.
+ * @return void
+ */
+function apg_sms_envia_al_cliente( $ajustes, $pedido, $mensaje, $estado, $contexto ) {
+	$pais          = $pedido->get_billing_country();
+	$internacional = $pais && WC()->countries->get_base_country() !== $pais; // Sin pais de facturacion se toma por nacional
+	if ( ! $internacional || '1' === (string) $ajustes['internacional'] ) {
+		$telefonos = array_filter( (array) apg_sms_procesa_el_telefono( $pedido, $pedido->get_billing_phone(), $ajustes['servicio'] ) );
+		foreach ( $telefonos as $telefono ) {
+			apg_sms_envia( $ajustes, $telefono, $mensaje, $estado, false, $contexto ); // Telefono(s) de facturacion
+		}
+		if ( '1' === (string) $ajustes['envio'] ) {
+			$telefono_envio = apg_sms_procesa_el_telefono( $pedido, apg_sms_campo_de_envio( $pedido, $ajustes['campo_envio'] ), $ajustes['servicio'], false, true );
+			if ( ! empty( $telefono_envio ) && is_string( $telefono_envio ) && ! in_array( $telefono_envio, $telefonos, true ) ) {
+				apg_sms_envia( $ajustes, $telefono_envio, $mensaje, $estado, false, $contexto ); // Telefono de envio
+			}
+		}
+	}
+	apg_sms_envia_telegram( $ajustes, $mensaje, $estado, false, $pedido );
 }
 
 /**
@@ -369,7 +437,7 @@ function apg_sms_formato_de_telefono( $servicio ) {
 	if ( $pasarela ) {
 		return $pasarela->get_phone_format();
 	}
-	if ( in_array( $servicio, [ 'smscx', 'moreify' ], true ) ) { // Necesitan el símbolo +
+	if ( 'smscx' === $servicio ) { // Necesita el símbolo +
 		return 'e164';
 	}
 	if ( 'isms' === $servicio ) { // Necesita 00
@@ -408,10 +476,8 @@ function apg_sms_formatea_telefono( $e164, $formato ) {
  * @return string Mensaje con variables sustituidas.
  */
 function apg_sms_procesa_variables( $mensaje, $pedido, $variables, $nota = '' ) {
-	$numero_de_pedido = is_callable( [ $pedido, 'get_id' ] ) ? $pedido->get_id() : $pedido->id;
-
 	// Permitir que otros plugins modifiquen el mensaje devuelto
-	return apply_filters( 'apg_sms_message' , apg_sms_sustituye_variables( $mensaje, $pedido, $variables, $nota ) , $numero_de_pedido );
+	return apply_filters( 'apg_sms_message' , apg_sms_sustituye_variables( $mensaje, $pedido, $variables, $nota ) , $pedido->get_id() );
 }
 
 /**
@@ -481,17 +547,27 @@ function apg_sms_sustituye_variables( $mensaje, $pedido, $variables, $nota = '' 
 		"\r" 
     ], "\n", $variables ) );
 
-	$numero_de_pedido		= is_callable( [ $pedido, 'get_id' ] ) ? $pedido->get_id() : $pedido->id;
-	// Con HPOS los pedidos ya no son entradas y get_post_custom() devuelve vacio: las metas
-	// se leen del propio pedido y solo se recurre a get_post_custom() como respaldo.
-	$variables_de_pedido	= is_callable( [ $pedido, 'get_meta_data' ] ) ? [] : (array) get_post_custom( $numero_de_pedido );
+	// Variables sin getter en el pedido: se calculan como lo hacia WooCommerce con las propiedades antiguas, sin pasar por ellas.
+	$tax_display_cart = get_option( 'woocommerce_tax_display_cart' );
+	$sin_getter       = [
+		"tax_display_cart"		=> $tax_display_cart,
+		"display_totals_ex_tax"	=> 'excl' === $tax_display_cart,
+		"display_cart_ex_tax"	=> 'excl' === $tax_display_cart,
+		"customer_message"		=> $pedido->get_customer_note(),
+		"post_status"			=> 'wc-' . $pedido->get_status(),
+	];
 
     preg_match_all( "/%(.*?)%/", $mensaje, $busqueda );
 
-	foreach ( $busqueda[ 1 ] as $variable ) { 
-		$variable = strtolower( $variable );
+	foreach ( array_unique( $busqueda[ 1 ] ) as $variable_original ) {
+		$variable = strtolower( $variable_original ); // Las estandar, sin distinguir mayusculas
 
-		if ( ! in_array( $variable, $apg_sms, true ) && ! in_array( $variable, $apg_sms_variables, true ) && ! in_array( $variable, $variables_personalizadas, true ) ) {
+		if ( ! in_array( $variable, $apg_sms, true ) && ! in_array( $variable, $apg_sms_variables, true ) ) {
+			if ( in_array( $variable_original, $variables_personalizadas, true ) ) { // Las personalizadas son metadatos del pedido: se respetan sus mayusculas
+				$valor   = $pedido->get_meta( $variable_original, true );
+				$mensaje = str_replace( "%" . $variable_original . "%", is_scalar( $valor ) ? (string) $valor : '', $mensaje );
+			}
+
 			continue;
 		}
 
@@ -508,7 +584,8 @@ function apg_sms_sustituye_variables( $mensaje, $pedido, $variables, $nota = '' 
 		
 		if ( ! in_array( $variable, $especiales, true ) ) {
 			if ( in_array( $variable, $apg_sms, true ) ) {
-				$mensaje = str_replace( "%" . $variable . "%", is_callable( [ $pedido, 'get_' . $variable ] ) ? $pedido->{'get_' . $variable}() : $pedido->$variable, $mensaje ); // Variables estándar - Objeto
+				$valor   = array_key_exists( $variable, $sin_getter ) ? $sin_getter[ $variable ] : ( is_callable( [ $pedido, 'get_' . $variable ] ) ? $pedido->{'get_' . $variable}() : '' );
+				$mensaje = str_replace( "%" . $variable_original . "%", is_scalar( $valor ) ? (string) $valor : '', $mensaje ); // Variables estándar - Objeto
 			} elseif ( in_array( $variable, $apg_sms_variables, true ) ) {
 				// Getters del objeto pedido (compatibles con HPOS). Algunas variables no siguen el patrón get_{variable}.
 				$mapa_getters	= [
@@ -522,59 +599,43 @@ function apg_sms_sustituye_variables( $mensaje, $pedido, $variables, $nota = '' 
 					$valor = $pedido->{ $mapa_getters[ $variable ] }(); // order_total, order_tax, etc.
 				} elseif ( is_callable( [ $pedido, 'get_' . $variable ] ) ) {
 					$valor = $pedido->{ 'get_' . $variable }(); // billing_*, shipping_*, order_key, payment_method...
-				} elseif ( isset( $variables_de_pedido[ "_" . $variable ][ 0 ] ) ) {
-					$valor = $variables_de_pedido[ "_" . $variable ][ 0 ]; // Compatibilidad hacia atrás
-				} elseif ( is_callable( [ $pedido, 'get_meta' ] ) ) {
-					$valor = $pedido->get_meta( "_" . $variable, true ); // Compatibilidad hacia atrás con HPOS
 				} else {
 					$valor = '';
 				}
-				$mensaje = str_replace( "%" . $variable . "%", $valor, $mensaje ); // Variables estándar - Objeto / Array
-			} elseif ( isset( $variables_de_pedido[ $variable ] ) || in_array( $variable, $variables_personalizadas, true ) ) {
-				if ( isset( $variables_de_pedido[ $variable ][ 0 ] ) ) {
-					$valor = $variables_de_pedido[ $variable ][ 0 ]; // Meta leida de la entrada (instalaciones sin HPOS)
-				} elseif ( is_callable( [ $pedido, 'get_meta' ] ) ) {
-					$valor = $pedido->get_meta( $variable, true ); // Meta del pedido (compatible con HPOS)
-				} else {
-					$valor = '';
-				}
-				$mensaje = str_replace( "%" . $variable . "%", is_scalar( $valor ) ? (string) $valor : '', $mensaje ); // Variables de pedido y personalizadas
+				$mensaje = str_replace( "%" . $variable_original . "%", is_scalar( $valor ) ? (string) $valor : '', $mensaje ); // Variables estándar - Objeto
 			}
 		} elseif ( $variable == "order_date" || $variable == "modified_date" ) {
 			// Con HPOS el pedido ya no es una entrada: las fechas se piden por su getter.
 			$getter	= ( "order_date" === $variable ) ? 'get_date_created' : 'get_date_modified';
-			$fecha	= is_callable( [ $pedido, $getter ] ) ? $pedido->{ $getter }() : null;
-			$marca	= ( $fecha instanceof WC_DateTime ) ? $fecha->getTimestamp() : strtotime( (string) ( isset( $pedido->$variable ) ? $pedido->$variable : '' ) );
-			$mensaje = str_replace( "%" . $variable . "%", $marca ? date_i18n( wc_date_format(), $marca ) : '', $mensaje );
+			$fecha	= $pedido->{ $getter }();
+			$mensaje = str_replace( "%" . $variable_original . "%", ( $fecha instanceof WC_DateTime ) ? date_i18n( wc_date_format(), $fecha->getTimestamp() ) : '', $mensaje );
 		} elseif ( $variable == "shop_name" ) {
-			$mensaje = str_replace( "%" . $variable . "%", get_bloginfo( 'name' ), $mensaje );
+			$mensaje = str_replace( "%" . $variable_original . "%", get_bloginfo( 'name' ), $mensaje );
 		} elseif ( $variable == "note" ) {
-			$mensaje = str_replace( "%" . $variable . "%", $nota, $mensaje );
+			$mensaje = str_replace( "%" . $variable_original . "%", $nota, $mensaje );
 		} elseif ( $variable == "id" ) {
-			$mensaje = str_replace( "%" . $variable . "%", $pedido->get_order_number(), $mensaje );
+			$mensaje = str_replace( "%" . $variable_original . "%", $pedido->get_order_number(), $mensaje );
 		} elseif ( $variable == "order_discount" ) {
-			$mensaje = str_replace( "%" . $variable . "%", $pedido->get_discount_total(), $mensaje );
+			$mensaje = str_replace( "%" . $variable_original . "%", $pedido->get_discount_total(), $mensaje );
 		} elseif ( $variable == "shipping_method_title" ) {
-			$mensaje = str_replace( "%" . $variable . "%", $pedido->get_shipping_method(), $mensaje );
+			$mensaje = str_replace( "%" . $variable_original . "%", $pedido->get_shipping_method(), $mensaje );
 		} elseif ( $variable == "order_product" ) {
-			$nombre		= '';
+			$nombre		= ''; // Pedido sin lineas: nada que nombrar
 			$productos	= $pedido->get_items();
-			if ( empty( $productos ) ) { // Pedido sin lineas
-				$nombre = '';
-			} elseif ( ! isset( $apg_sms_settings[ 'productos' ] ) || $apg_sms_settings[ 'productos' ] != 1 ) {
+			if ( $productos && ( ! isset( $apg_sms_settings[ 'productos' ] ) || '1' !== (string) $apg_sms_settings[ 'productos' ] ) ) {
 				$nombre = $productos[ key( $productos ) ][ 'name' ];
-				if ( strlen( $nombre ) > 10 ) {
-					$nombre = substr( $nombre, 0, 10 ) . "...";
+				if ( mb_strlen( $nombre ) > 10 ) { // Por caracteres: cortar por bytes parte las letras con tilde
+					$nombre = mb_substr( $nombre, 0, 10 ) . "...";
 				}
 				if ( count( $productos ) > 1 ) {
 					$nombre .= " (+" .  ( count( $productos ) - 1 ) .")";
 				}
-			} else {
+			} elseif ( $productos ) {
 				foreach ( $productos as $producto ) {
 					$nombre .= $producto[ 'quantity' ] . " x " . $producto[ 'name' ] . "\r\n";
 				}
 			}
-			$mensaje = str_replace( "%" . $variable . "%", $nombre, $mensaje );
+			$mensaje = str_replace( "%" . $variable_original . "%", $nombre, $mensaje );
 		}
 	}
 	

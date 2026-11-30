@@ -17,8 +17,8 @@ class APG_SMS_Help {
 	/**
 	 * Sustituye la ayuda de la pantalla de ajustes por los paneles del plugin.
 	 *
-	 * La pantalla no tiene pestañas: es una página única con varios bloques, así que se añaden
-	 * todos los paneles de una vez, uno por bloque y en el orden en que aparecen. Se engancha en
+	 * Las pestañas SMS, WhatsApp y Telegram son de un mismo formulario, así que se añaden todos los
+	 * paneles de una vez, uno por bloque y en el orden en que aparecen. Se engancha en
 	 * load-{hook de la página de ajustes}.
 	 *
 	 * @return void
@@ -124,9 +124,9 @@ class APG_SMS_Help {
 			'messages'  => array(
 				'title' => __( 'The messages', 'woocommerce-apg-sms-notifications' ),
 				'items' => array(
-					__( 'One message per order status, each one written by you. Under every box the screen lists the variables you can drop into the text, written between double percent signs, such as the order number, the customer name or the total.', 'woocommerce-apg-sms-notifications' ),
-					__( 'Send only these messages', 'woocommerce-apg-sms-notifications' )   => __( 'which statuses send an SMS at all. Leave a status out and that change goes by in silence, which is the way to keep the bill down.', 'woocommerce-apg-sms-notifications' ),
-					__( 'Custom Order Statuses & Actions', 'woocommerce-apg-sms-notifications' ) => __( 'brings in the statuses your shop has added on top of the WooCommerce ones, from a carrier plugin or your own workflow, so they can have their own message too.', 'woocommerce-apg-sms-notifications' ),
+					__( 'One message per order status, each one written by you. The question mark next to every box lists the variables you can drop into the text, written between percent signs, such as the order number, the customer name or the total.', 'woocommerce-apg-sms-notifications' ),
+					__( 'Send only these messages', 'woocommerce-apg-sms-notifications' )   => __( 'which statuses send an SMS at all. Leave a status out and that change goes by in silence, which is the way to keep the bill down. With none selected, all of them are sent.', 'woocommerce-apg-sms-notifications' ),
+					__( 'Custom Order Statuses & Actions', 'woocommerce-apg-sms-notifications' ) => __( 'brings in the statuses your shop has added on top of the WooCommerce ones, from a carrier plugin or your own workflow. Each status you select gets its own message, and only the selected ones send it.', 'woocommerce-apg-sms-notifications' ),
 					__( 'Custom variables', 'woocommerce-apg-sms-notifications' )           => __( 'your own order fields, one per line and without the percent signs, so you can use them in the messages like any other variable.', 'woocommerce-apg-sms-notifications' ),
 					__( 'order_product variable full details', 'woocommerce-apg-sms-notifications' ) => __( 'makes that variable write the whole order line by line instead of just the product names. Watch the length: an SMS is paid for in chunks of 160 characters.', 'woocommerce-apg-sms-notifications' ),
 				),

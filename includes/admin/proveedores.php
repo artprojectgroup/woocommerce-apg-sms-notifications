@@ -14,14 +14,19 @@ defined( 'ABSPATH' ) || exit;
  * @return mixed Datos con las credenciales sustituidas.
  */
 function apg_sms_oculta_credenciales( $datos ) {
-	$sensibles = [ 'pass', 'passwd', 'password', 'contrasena', 'authkey', 'auth_key', 'apikey', 'api_key', 'apisecret', 'api_secret', 'secret', 'token', 'authorization', 'clave', 'client_pass', 'application_token', 'authtoken' ];
+	$sensibles = [ 'pass', 'passwd', 'password', 'contrasena', 'authkey', 'auth_key', 'apikey', 'api_key', 'apisecret', 'api_secret', 'secret', 'token', 'authorization', 'clave', 'client_pass', 'clientid', 'application_token', 'authtoken' ];
 
+	if ( is_string( $datos ) && 0 === strpos( ltrim( $datos ), '{' ) ) { // Cuerpo JSON (SMS Lane lleva ahí sus credenciales)
+		$json = json_decode( $datos, true );
+
+		return is_array( $json ) ? wp_json_encode( apg_sms_oculta_credenciales( $json ) ) : $datos;
+	}
 	if ( ! is_array( $datos ) ) {
 		return $datos;
 	}
 
 	foreach ( $datos as $clave => $valor ) {
-		if ( is_array( $valor ) ) {
+		if ( is_array( $valor ) || ( is_string( $valor ) && 0 === strpos( ltrim( $valor ), '{' ) ) ) { // Un cuerpo JSON también se recorre
 			$datos[ $clave ] = apg_sms_oculta_credenciales( $valor );
 
 			continue;
@@ -127,16 +132,18 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 		}
 		$respuesta = $resultado;
 		$servicio  = ''; // No entra en el switch
+	} else { // Las del contrato lo decodifican en plain_text()
+		$mensaje = html_entity_decode( (string) $mensaje, ENT_QUOTES, 'UTF-8' ); // Los textos se guardan y se traducen escapados: al móvil llega el texto, no «&#039;» ni «&amp;»
 	}
 
 	switch ( $servicio ) {
 		case "adlinks":
  			$url						= add_query_arg( [
- 				'authkey'					=> $apg_sms_settings[ 'usuario_adlinks' ],
- 				'mobiles'					=> $telefono,
+ 				'authkey'					=> rawurlencode( $apg_sms_settings[ 'usuario_adlinks' ] ),
+ 				'mobiles'					=> rawurlencode( $telefono ),
  				'message'					=> apg_sms_codifica_el_mensaje( $mensaje ),
- 				'sender'					=> $apg_sms_settings[ 'identificador_adlinks' ],
- 				'route'						=> $apg_sms_settings[ 'ruta_adlinks' ],
+ 				'sender'					=> rawurlencode( $apg_sms_settings[ 'identificador_adlinks' ] ),
+ 				'route'						=> rawurlencode( $apg_sms_settings[ 'ruta_adlinks' ] ),
  				'country'					=> 0,
  			], 'http://adlinks.websmsc.com/api/sendhttp.php' ); // No es HTTPS a proposito: el certificado del host esta caducado desde 2021-01-09 (y es de otro dominio, CN=www.walkover.in), asi que wp_remote_get() lo rechazaria. Comprobado el 2026-09-17.
             
@@ -145,13 +152,13 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 			break;
 		case "bulkgate":
  			$url						= add_query_arg( [
- 				'application_id'			=> $apg_sms_settings[ 'usuario_bulkgate' ],
- 				'application_token'			=> $apg_sms_settings[ 'clave_bulkgate' ],
- 				'number'					=> $telefono,
+ 				'application_id'			=> rawurlencode( $apg_sms_settings[ 'usuario_bulkgate' ] ),
+ 				'application_token'			=> rawurlencode( $apg_sms_settings[ 'clave_bulkgate' ] ),
+ 				'number'					=> rawurlencode( $telefono ),
  				'text'						=> apg_sms_codifica_el_mensaje( $mensaje ),
  				'unicode'					=> intval( $apg_sms_settings[ 'unicode_bulkgate' ] ),
  				'sender_id'					=> 'gText',
- 				'sender_id_value'			=> $apg_sms_settings[ 'identificador_bulkgate' ],
+ 				'sender_id_value'			=> rawurlencode( $apg_sms_settings[ 'identificador_bulkgate' ] ),
  			], 'https://portal.bulkgate.com/api/1.0/simple/transactional' );
             
  			$respuesta					= wp_remote_get( $url );
@@ -172,8 +179,8 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 			break;
 		case "clickatell":
  			$url						= add_query_arg( [
- 				'apiKey'					=> $apg_sms_settings[ 'identificador_clickatell' ],
- 				'to'						=> $telefono,
+ 				'apiKey'					=> rawurlencode( $apg_sms_settings[ 'identificador_clickatell' ] ),
+ 				'to'						=> rawurlencode( $telefono ),
  				'content'					=> apg_sms_codifica_el_mensaje( $mensaje ),
  			], 'https://platform.clickatell.com/messages/http/send' );
             
@@ -198,12 +205,12 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 			break;
 		case "isms":
  			$url						= add_query_arg( [
- 				'un'						=> $apg_sms_settings[ 'usuario_isms' ],
- 				'pwd'						=> $apg_sms_settings[ 'contrasena_isms' ],
- 				'dstno'						=> $telefono,
+ 				'un'						=> rawurlencode( $apg_sms_settings[ 'usuario_isms' ] ),
+ 				'pwd'						=> rawurlencode( $apg_sms_settings[ 'contrasena_isms' ] ),
+ 				'dstno'						=> rawurlencode( $telefono ),
  				'msg'						=> apg_sms_codifica_el_mensaje( $mensaje ),
  				'type'						=> 2,
- 				'sendid'					=> $apg_sms_settings[ 'telefono_isms' ],
+ 				'sendid'					=> rawurlencode( $apg_sms_settings[ 'telefono_isms' ] ),
  			], 'https://www.isms.com.my/isms_send.php' );
             
  			$respuesta					= wp_remote_get( $url );
@@ -211,11 +218,11 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 			break;
 		case "labsmobile":
  			$url						= add_query_arg( [
- 				'username'					=> $apg_sms_settings[ 'usuario_labsmobile' ],
- 				'password'					=> $apg_sms_settings[ 'contrasena_labsmobile' ],
- 				'msisdn'					=> $telefono,
+ 				'username'					=> rawurlencode( $apg_sms_settings[ 'usuario_labsmobile' ] ),
+ 				'password'					=> rawurlencode( $apg_sms_settings[ 'contrasena_labsmobile' ] ),
+ 				'msisdn'					=> rawurlencode( $telefono ),
  				'message'					=> apg_sms_codifica_el_mensaje( apg_sms_normaliza_mensaje( $mensaje ) ),
- 				'sender'					=> $apg_sms_settings[ 'sid_labsmobile' ],
+ 				'sender'					=> rawurlencode( $apg_sms_settings[ 'sid_labsmobile' ] ),
  			], 'https://api.labsmobile.com/get/send.php' );
             
  			$respuesta					= wp_remote_get( $url );
@@ -223,16 +230,16 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 			break;			
 		case "moplet":
             $argumentos                 = [
- 				'authkey'					=> $apg_sms_settings[ 'clave_moplet' ],
- 				'mobiles'					=> $telefono,
+ 				'authkey'					=> rawurlencode( $apg_sms_settings[ 'clave_moplet' ] ),
+ 				'mobiles'					=> rawurlencode( $telefono ),
  				'message'					=> apg_sms_codifica_el_mensaje( $mensaje ),
- 				'sender'					=> $apg_sms_settings[ 'identificador_moplet' ],
- 				'route'						=> $apg_sms_settings[ 'ruta_moplet' ],
- 				'country'					=> $apg_sms_settings[ 'servidor_moplet' ],
+ 				'sender'					=> rawurlencode( $apg_sms_settings[ 'identificador_moplet' ] ),
+ 				'route'						=> rawurlencode( $apg_sms_settings[ 'ruta_moplet' ] ),
+ 				'country'					=> rawurlencode( $apg_sms_settings[ 'servidor_moplet' ] ),
             ];
             // DLT
             if ( ! empty( $apg_sms_settings[ 'dlt_moplet' ] ) && isset( $apg_sms_settings[ 'dlt_' . $estado ] ) ) { // Sólo si existe el valor
- 				$argumentos[ 'DLT_TE_ID' ] = $apg_sms_settings[ 'dlt_' . $estado ];
+ 				$argumentos[ 'DLT_TE_ID' ] = rawurlencode( $apg_sms_settings[ 'dlt_' . $estado ] );
             }
             $url						= add_query_arg( $argumentos, 'http://sms.moplet.com/api/sendhttp.php' ); // Mismo caso que Adlinks Labs: certificado caducado desde 2021-01-09 y emitido para otro dominio. Comprobado el 2026-09-17.
             
@@ -257,10 +264,10 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 			break;
 		case "nexmo":
  			$url						= add_query_arg( [
- 				'api_key'					=> $apg_sms_settings[ 'clave_nexmo' ],
- 				'api_secret'				=> $apg_sms_settings[ 'identificador_nexmo' ],
+ 				'api_key'					=> rawurlencode( $apg_sms_settings[ 'clave_nexmo' ] ),
+ 				'api_secret'				=> rawurlencode( $apg_sms_settings[ 'identificador_nexmo' ] ),
  				'from'						=> 'NEXMO',
- 				'to'						=> $telefono,
+ 				'to'						=> rawurlencode( $telefono ),
  				'text'						=> apg_sms_codifica_el_mensaje( $mensaje ),
  			], 'https://rest.nexmo.com/sms/json' );
             
@@ -273,7 +280,7 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 				'Connection'				=> 'close',
 				'Content-Type'				=> 'application/json',
 			];
-			$argumentos[ 'body' ]		= json_encode( [
+			$argumentos[ 'body' ]		= wp_json_encode( [
 				'src'						=> ( trim( $apg_sms_settings[ 'identificador_plivo' ] ) != '' ? $apg_sms_settings[ 'identificador_plivo' ] : $apg_sms_settings[ 'telefono' ] ),
 				'dst'						=> $telefono,
 				'text'						=> $mensaje,
@@ -300,22 +307,24 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
                     'Authorization'				=> 'Bearer ' . $routee->access_token,
                     'Content-Type'				=> 'application/json',
                 ];
-                $argumentos[ 'body' ]		= json_encode( [
+                $argumentos[ 'body' ]		= wp_json_encode( [
                     'body'						=> $mensaje,
                     'to'						=> $telefono,
                     'from'						=> $apg_sms_settings[ 'identificador_routee' ],
                 ] );
 
                 $respuesta 					= wp_remote_post( "https://connect.routee.net/sms", $argumentos );
+            } elseif ( ! is_wp_error( $respuesta ) ) { // Sin token no se ha enviado nada
+                $resultado = new WP_Error( APG_SMS_Gateway::ERROR_AUTH, __( 'The gateway rejected the credentials.', 'woocommerce-apg-sms-notifications' ), [ 'gateway' => $servicio ] );
             }
             
 			break;
 		case "sendsms":
             $url						= add_query_arg( [
                 'action'                    => ( $apg_sms_settings[ 'gdpr_sendsms' ] == 1 ) ? 'message_send_gdpr' : 'message_send',
-                'username'					=> $apg_sms_settings[ 'usuario_sendsms' ],
-                'password'					=> urlencode( $apg_sms_settings[ 'contrasena_sendsms' ] ),
-                'to'                        => $telefono,
+                'username'					=> rawurlencode( $apg_sms_settings[ 'usuario_sendsms' ] ),
+                'password'					=> rawurlencode( $apg_sms_settings[ 'contrasena_sendsms' ] ),
+                'to'                        => rawurlencode( $telefono ),
                 'text'                      => apg_sms_codifica_el_mensaje( $mensaje ),
                 'short'                     => ( $apg_sms_settings[ 'short_sendsms' ] == 1 ) ? 'true' : 'false',
             ], 'https://api.sendsms.ro/json' );
@@ -325,10 +334,10 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
             break;
 		case "sipdiscount":
  			$url						= add_query_arg( [
- 				'username'					=> $apg_sms_settings[ 'usuario_sipdiscount' ],
- 				'password'					=> $apg_sms_settings[ 'contrasena_sipdiscount' ],
- 				'from'						=> $apg_sms_settings[ 'telefono' ],
-				'to'						=> $telefono,
+ 				'username'					=> rawurlencode( $apg_sms_settings[ 'usuario_sipdiscount' ] ),
+ 				'password'					=> rawurlencode( $apg_sms_settings[ 'contrasena_sipdiscount' ] ),
+ 				'from'						=> rawurlencode( $apg_sms_settings[ 'telefono' ] ),
+				'to'						=> rawurlencode( $telefono ),
  				'text'						=> apg_sms_codifica_el_mensaje( $mensaje ),
  			], 'https://www.sipdiscount.com/myaccount/sendsms.php' );
             
@@ -354,7 +363,7 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
                     'Authorization'				=> 'Bearer ' . $smscx->access_token,
                     'Content-Type'				=> 'application/json',
                 ];
-                $argumentos[ 'body' ]		= json_encode( [
+                $argumentos[ 'body' ]		= wp_json_encode( [
                     'text'						=> $mensaje,
                     'to'						=> $telefono,
                     'from'						=> $apg_sms_settings[ 'identificador_smscx' ],
@@ -362,6 +371,8 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
                 ] );
 
                 $respuesta 					= wp_remote_post( "https://api.sms.cx/sms", $argumentos );
+            } elseif ( ! is_wp_error( $respuesta ) ) { // Sin token no se ha enviado nada
+                $resultado = new WP_Error( APG_SMS_Gateway::ERROR_AUTH, __( 'The gateway rejected the credentials.', 'woocommerce-apg-sms-notifications' ), [ 'gateway' => $servicio ] );
             }
             
 			break;
@@ -381,10 +392,10 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 			break;
 		case "smsdiscount":
  			$url						= add_query_arg( [
- 				'username'					=> $apg_sms_settings[ 'usuario_smsdiscount' ],
- 				'password'					=> $apg_sms_settings[ 'contrasena_smsdiscount' ],
- 				'from'						=> $apg_sms_settings[ 'telefono' ],
-				'to'						=> $telefono,
+ 				'username'					=> rawurlencode( $apg_sms_settings[ 'usuario_smsdiscount' ] ),
+ 				'password'					=> rawurlencode( $apg_sms_settings[ 'contrasena_smsdiscount' ] ),
+ 				'from'						=> rawurlencode( $apg_sms_settings[ 'telefono' ] ),
+				'to'						=> rawurlencode( $telefono ),
  				'text'						=> apg_sms_codifica_el_mensaje( $mensaje ),
  			], 'https://www.smsdiscount.com/myaccount/sendsms.php' );
             
@@ -392,7 +403,7 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
             
 			break;
 		case "smslane":
-			$argumentos[ 'body' ] 		= json_encode( [ 
+			$argumentos[ 'body' ] 		= wp_json_encode( [ 
 				'ApiKey' 					=> $apg_sms_settings[ 'usuario_smslane' ],
 				'ClientId' 					=> $apg_sms_settings[ 'contrasena_smslane' ],
 				'SenderId' 					=> $apg_sms_settings[ 'sid_smslane' ],
@@ -405,10 +416,10 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
             break;
 		case "solutions_infini": // Migrado a Kaleyra (API HTTP v4) tras el rebrand de Solutions Infini. Verificar 'api_key' y host de pod en el panel de Kaleyra.
  			$url						= add_query_arg( [
- 				'api_key'					=> $apg_sms_settings[ 'clave_solutions_infini' ],
+ 				'api_key'					=> rawurlencode( $apg_sms_settings[ 'clave_solutions_infini' ] ),
  				'method'					=> 'sms',
-				'to'						=> $telefono,
- 				'sender'					=> $apg_sms_settings[ 'identificador_solutions_infini' ],
+				'to'						=> rawurlencode( $telefono ),
+ 				'sender'					=> rawurlencode( $apg_sms_settings[ 'identificador_solutions_infini' ] ),
  				'message'					=> apg_sms_codifica_el_mensaje( $mensaje ),
  			], 'https://api-alerts.kaleyra.com/v4/' );
 
@@ -417,9 +428,9 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 			break;
 		case "springedge":
  			$url						= add_query_arg( [
- 				'apikey'					=> $apg_sms_settings[ 'clave_springedge' ],
- 				'sender'					=> $apg_sms_settings[ 'identificador_springedge' ],
-				'to'						=> $telefono,
+ 				'apikey'					=> rawurlencode( $apg_sms_settings[ 'clave_springedge' ] ),
+ 				'sender'					=> rawurlencode( $apg_sms_settings[ 'identificador_springedge' ] ),
+				'to'						=> rawurlencode( $telefono ),
  				'message'					=> apg_sms_codifica_el_mensaje( $mensaje ),
 				'format'					=> 'json',
  			], 'https://instantalerts.co/api/web/send/' );
@@ -428,7 +439,7 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
             
 			break;			
 		case "twizo":
-			$contenido					= json_encode( [
+			$contenido					= wp_json_encode( [
 				'recipients'				=> [ $telefono ],
 				'body'						=> $mensaje,
 				'sender'					=> $apg_sms_settings[ 'identificador_twizo' ],
@@ -438,8 +449,6 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 				'Authorization'				=> "Basic " . base64_encode( "silverstreet:" . $apg_sms_settings[ 'clave_twizo' ] ), // Migrado a Silverstreet (antes Twizo). El API key debe ser de Silverstreet.
 				'Accept'					=> 'application/json',
 				'Content-Type'				=> 'application/json; charset=utf8',
-				'Content-Length'			=> strlen( $contenido ),
-				'method'					=> 'POST',
 			];
 			$argumentos[ 'body' ]		= $contenido;
             
@@ -448,10 +457,10 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 			break;
 		case "voipbuster":
  			$url						= add_query_arg( [
- 				'username'					=> $apg_sms_settings[ 'usuario_voipbuster' ],
- 				'password'					=> $apg_sms_settings[ 'contrasena_voipbuster' ],
-				'from'						=> $apg_sms_settings[ 'telefono' ],
-				'to'						=> $telefono,
+ 				'username'					=> rawurlencode( $apg_sms_settings[ 'usuario_voipbuster' ] ),
+ 				'password'					=> rawurlencode( $apg_sms_settings[ 'contrasena_voipbuster' ] ),
+				'from'						=> rawurlencode( $apg_sms_settings[ 'telefono' ] ),
+				'to'						=> rawurlencode( $telefono ),
  				'text'						=> apg_sms_codifica_el_mensaje( $mensaje ),
  			], 'https://www.voipbuster.com/myaccount/sendsms.php' );
             
@@ -460,10 +469,10 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 			break;
 		case "voipbusterpro":
  			$url						= add_query_arg( [
- 				'username'					=> $apg_sms_settings[ 'usuario_voipbusterpro' ],
- 				'password'					=> $apg_sms_settings[ 'contrasena_voipbusterpro' ],
-				'from'						=> $apg_sms_settings[ 'telefono' ],
-				'to'						=> $telefono,
+ 				'username'					=> rawurlencode( $apg_sms_settings[ 'usuario_voipbusterpro' ] ),
+ 				'password'					=> rawurlencode( $apg_sms_settings[ 'contrasena_voipbusterpro' ] ),
+				'from'						=> rawurlencode( $apg_sms_settings[ 'telefono' ] ),
+				'to'						=> rawurlencode( $telefono ),
  				'text'						=> apg_sms_codifica_el_mensaje( $mensaje ),
  			], 'https://www.voipbusterpro.com/myaccount/sendsms.php' );
             
@@ -472,10 +481,10 @@ function apg_sms_envia_por( $servicio, $apg_sms_settings, $telefono, $mensaje, $
 			break;
 		case "voipstunt":
  			$url						= add_query_arg( [
- 				'username'					=> $apg_sms_settings[ 'usuario_voipstunt' ],
- 				'password'					=> $apg_sms_settings[ 'contrasena_voipstunt' ],
-				'from'						=> $apg_sms_settings[ 'telefono' ],
-				'to'						=> $telefono,
+ 				'username'					=> rawurlencode( $apg_sms_settings[ 'usuario_voipstunt' ] ),
+ 				'password'					=> rawurlencode( $apg_sms_settings[ 'contrasena_voipstunt' ] ),
+				'from'						=> rawurlencode( $apg_sms_settings[ 'telefono' ] ),
+				'to'						=> rawurlencode( $telefono ),
  				'text'						=> apg_sms_codifica_el_mensaje( $mensaje ),
  			], 'https://www.voipstunt.com/myaccount/sendsms.php' );
             

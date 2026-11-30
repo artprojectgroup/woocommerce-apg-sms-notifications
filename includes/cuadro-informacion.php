@@ -11,7 +11,7 @@
  * - apg_sms_enlace( 'plugin_url' ) URL de la documentacion/sitio del plugin.
  * - apg_sms_enlace( 'soporte' )    URL de la pagina de soporte.
  * - $apg_sms['puntuacion'] URL del listado en WordPress.org.
- * - $apg_sms['plugin_uri'] URL del plugin en WordPress.org.
+ * - $apg_sms['plugin_uri'] Slug del plugin en WordPress.org.
  *
  * @package WC_APG_SMS_Notifications
  * @global  array<string,string> $apg_sms
@@ -34,7 +34,7 @@ defined( 'ABSPATH' ) || exit;
 		<div class="columna">
 			<p>Art Project Group:</p>
 			<p>
-				<a href="https://www.artprojectgroup.es" title="Art Project Group" target="_blank"><strong class="artprojectgroup">APG</strong></a>
+				<a href="<?php echo esc_url( apg_sms_enlace( 'web' ) ); ?>" title="Art Project Group" target="_blank"><strong class="artprojectgroup">APG</strong></a>
 			</p>
 		</div>
 	</div>
@@ -88,7 +88,7 @@ defined( 'ABSPATH' ) || exit;
 		<div class="columna">
 			<p>
 				<?php
-				// translators: %s is the plugin name.
+				// translators: %s: Plugin name.
 				echo esc_html( sprintf( __( 'Please, rate %s:', 'woocommerce-apg-sms-notifications' ), $apg_sms['plugin'] ) );
 				?>
 			</p>

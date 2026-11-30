@@ -43,7 +43,7 @@ function apg_sms_pagina_de_red() {
 	$apg_sms_settings = get_site_option( 'apg_sms_settings_red', [] );
 	$apg_sms_contexto = 'red';
 
-	if ( isset( $_GET['updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Solo decide si se muestra el aviso de guardado.
+	if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'apg_sms_red_guardada' ) ) { // Lo pone la redireccion de apg_sms_guarda_ajustes_de_red()
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'woocommerce-apg-sms-notifications' ) . '</p></div>';
 	}
 
@@ -63,7 +63,7 @@ function apg_sms_guarda_ajustes_de_red() {
 	}
 	check_admin_referer( 'apg_sms_red' );
 
-	$recibidos = isset( $_POST['apg_sms_settings'] ) && is_array( $_POST['apg_sms_settings'] ) ? wp_unslash( $_POST['apg_sms_settings'] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Se sanea entero, campo a campo y por lista blanca, en apg_sms_sanea_ajustes().
+	$recibidos = isset( $_POST['apg_sms_settings'] ) && is_array( $_POST['apg_sms_settings'] ) ? map_deep( wp_unslash( $_POST['apg_sms_settings'] ), 'wp_strip_all_tags' ) : []; // Despues, campo a campo y por lista blanca, en apg_sms_sanea_ajustes(); sanitize_textarea_field() aqui borraria los % de las variables
 	$ajustes   = apg_sms_sanea_ajustes( $recibidos );
 	unset( $ajustes['red'], $ajustes['clientes_telegram'] ); // La red no hereda de nadie, y el alta de clientes de Telegram es de cada tienda.
 
@@ -75,8 +75,8 @@ function apg_sms_guarda_ajustes_de_red() {
 	wp_safe_redirect(
 		add_query_arg(
 			[
-				'page'    => 'apg_sms_red',
-				'updated' => 'true',
+				'page'     => 'apg_sms_red',
+				'_wpnonce' => wp_create_nonce( 'apg_sms_red_guardada' ),
 			],
 			network_admin_url( 'settings.php' )
 		) . $pestana

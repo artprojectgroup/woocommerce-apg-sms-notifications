@@ -119,8 +119,7 @@ function apg_sms_enlace_de_ajustes( $enlaces ) {
 
 	return $enlaces;
 }
-$plugin = DIRECCION_apg_sms;
-add_filter( "plugin_action_links_$plugin", 'apg_sms_enlace_de_ajustes' );
+add_filter( 'plugin_action_links_' . DIRECCION_apg_sms, 'apg_sms_enlace_de_ajustes' );
 
 /**
  * Obtiene informacion del plugin desde WordPress.org y genera el HTML de valoracion.

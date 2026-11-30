@@ -392,10 +392,29 @@ function apg_sms_claves_de_proveedores() {
 function apg_sms_completa_ajustes( $ajustes ) {
 	$claves = array_merge(
 		apg_sms_claves_de_proveedores(),
-		[ 'servicio', 'telefono', 'campo_envio', 'variables', 'retardo', 'temporizador', 'campo_debug', 'prefijo', 'servicio_whatsapp', 'modo_whatsapp', 'servicio_telegram', 'chat_telegram' ]
+		[ 'servicio', 'telefono', 'campo_envio', 'variables', 'retardo', 'temporizador', 'campo_debug', 'prefijo', 'servicio_whatsapp', 'modo_whatsapp', 'servicio_telegram', 'chat_telegram', 'notificacion', 'internacional', 'envio', 'estados_personalizados' ]
 	);
 
 	return array_merge( array_fill_keys( $claves, '' ), (array) $ajustes );
+}
+
+/**
+ * Sanea un texto como sanitize_text_field() o sanitize_textarea_field(), pero sin perder los %.
+ *
+ * Esas dos funciones quitan cualquier % seguido de dos caracteres hexadecimales, por si es un octeto
+ * codificado: %cart_discount% se guardaba como rt_discount% y una contrasena con %ab perdia esos tres
+ * caracteres. Los % se apartan con un caracter de uso privado de Unicode y se devuelven despues.
+ *
+ * @param string $texto      Texto recibido.
+ * @param bool   $multilinea Si conserva los saltos de linea (mensajes, parametros de WhatsApp).
+ * @return string
+ */
+function apg_sms_sanea_con_porcentajes( $texto, $multilinea = false ) {
+	$marca  = "\u{E000}";
+	$texto  = str_replace( '%', $marca, (string) $texto );
+	$limpio = $multilinea ? sanitize_textarea_field( $texto ) : sanitize_text_field( $texto );
+
+	return str_replace( $marca, '%', $limpio );
 }
 
 /**
@@ -419,20 +438,12 @@ function apg_sms_sanea_ajustes( $ajustes ) {
 	$opciones     = apg_sms_opciones_de_cada_campo();
 	$verificacion = apg_sms_campos_de_verificacion();
 	$mensajes     = apg_sms_listado_de_mensajes_disponibles();
-	$claves_estado = array_keys( wc_get_order_statuses() ); // wc-pending, wc-processing, mi-estado...
-	$estados       = array_values(
-		array_unique(
-			array_merge(
-				$claves_estado,
-				array_map(
-					function ( $estado ) {
-						return str_replace( 'wc-', '', $estado );
-					},
-					$claves_estado
-				)
-			)
-		)
-	); // El formulario usa la clave con prefijo para los estados de WooCommerce y sin el para los personalizados.
+	$estados      = array_map(
+		function ( $estado ) {
+			return ( 0 === strpos( $estado, 'wc-' ) ) ? substr( $estado, 3 ) : $estado;
+		},
+		array_keys( wc_get_order_statuses() )
+	); // Sin el prefijo wc-, como los usa el formulario
 	$textos       = array_merge(
 		array_keys( $mensajes ),
 		array_map(
@@ -489,7 +500,7 @@ function apg_sms_sanea_ajustes( $ajustes ) {
 				$valor              = trim( $valor );
 				$saneados[ $clave ] = preg_match( '/^[a-z]{2,3}(_[A-Za-z]{2,4})?$/', $valor ) ? $valor : '';
 			} else { // Un parametro por linea, con variables.
-				$saneados[ $clave ] = sanitize_textarea_field( $valor );
+				$saneados[ $clave ] = apg_sms_sanea_con_porcentajes( $valor, true );
 			}
 		} elseif ( 'chat_telegram' === $clave ) { // Identificadores de chat separados por |.
 			$chats              = array_filter(
@@ -507,9 +518,9 @@ function apg_sms_sanea_ajustes( $ajustes ) {
 			$correo             = sanitize_email( $valor );
 			$saneados[ $clave ] = is_email( $correo ) ? $correo : '';
 		} elseif ( in_array( $clave, $textos, true ) || 'variables' === $clave ) { // Mensajes y variables personalizadas.
-			$saneados[ $clave ] = sanitize_textarea_field( $valor );
+			$saneados[ $clave ] = apg_sms_sanea_con_porcentajes( $valor, true );
 		} else { // Credenciales, telefonos y cualquier clave anadida por terceros.
-			$saneados[ $clave ] = sanitize_text_field( $valor );
+			$saneados[ $clave ] = apg_sms_sanea_con_porcentajes( $valor );
 		}
 	}
 

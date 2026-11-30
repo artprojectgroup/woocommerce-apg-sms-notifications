@@ -129,7 +129,9 @@ function apg_sms_channel_ready( $channel = 'sms' ) {
 
 	$ajustes = apg_sms_completa_ajustes( apg_sms_dame_ajustes() );
 	if ( 'sms' === $channel ) {
-		return '' !== (string) $ajustes['servicio'];
+		$afectadas = apg_sms_proveedores_afectados(); // Una pasarela retirada sigue guardada hasta que se cambia
+
+		return '' !== (string) $ajustes['servicio'] && ! ( isset( $afectadas[ $ajustes['servicio'] ] ) && 'descatalogada' === $afectadas[ $ajustes['servicio'] ]['tipo'] );
 	}
 	if ( ! in_array( $channel, [ 'whatsapp', 'telegram' ], true ) || empty( $ajustes[ $channel ] ) ) {
 		return false;

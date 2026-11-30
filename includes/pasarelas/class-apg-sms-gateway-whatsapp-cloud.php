@@ -152,7 +152,7 @@ class APG_SMS_Gateway_WhatsApp_Cloud extends APG_SMS_Gateway {
 	 */
 	private function parameter( $parametro ) {
 		$texto = $this->plain_text( $parametro );
-		$texto = trim( preg_replace( '/\s+/u', ' ', $texto ) );
+		$texto = trim( (string) preg_replace( '/\s+/u', ' ', $texto ) ); // Con UTF-8 no válido devuelve null
 
 		return ( '' === $texto ) ? '-' : $texto;
 	}

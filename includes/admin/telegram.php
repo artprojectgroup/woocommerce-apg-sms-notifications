@@ -6,7 +6,7 @@
  * pedido de Mi cuenta se muestra el enlace t.me/<bot>?start=<codigo>; al pulsar «Iniciar», Telegram
  * manda «/start <codigo>» al webhook de este sitio, que guarda el chat en el pedido (y en el cliente,
  * para sus pedidos siguientes). El codigo es el numero del pedido firmado con HMAC: no se puede
- * apuntar a un pedido ajeno cambiando el numero.
+ * apuntar a un pedido ajeno cambiando el numero, y un pedido ya apuntado no cambia de chat.
  *
  * Telegram solo admite un webhook por bot, asi que el alta de clientes es de cada tienda con su bot.
  *
@@ -46,15 +46,7 @@ function apg_sms_conecta_telegram_al_guardar( $ajustes ) {
 
 	return $ajustes;
 }
-add_filter( 'pre_update_option_apg_sms_settings', 'apg_sms_conecta_telegram_al_guardar', 20 );
-add_action(
-	'add_option_apg_sms_settings',
-	function ( $opcion, $ajustes ) {
-		apg_sms_conecta_telegram_al_guardar( $ajustes );
-	},
-	20,
-	2
-);
+add_filter( 'pre_update_option_apg_sms_settings', 'apg_sms_conecta_telegram_al_guardar', 20 ); // También en el primer guardado: update_option() lo aplica antes de pasar a add_option()
 
 /**
  * Conecta o desconecta el webhook segun los ajustes.
@@ -88,7 +80,7 @@ function apg_sms_conecta_telegram( $ajustes ) {
 	if ( is_wp_error( $bot ) || empty( $bot['username'] ) ) {
 		$estado['webhook'] = false;
 		update_option( 'apg_sms_telegram', $estado, false );
-		add_settings_error( 'apg_sms_settings', 'apg_sms_telegram', is_wp_error( $bot ) ? 'Telegram: ' . $bot->get_error_message() : __( 'Telegram: the bot token is not valid.', 'woocommerce-apg-sms-notifications' ) );
+		add_settings_error( 'apg_sms_settings', 'apg_sms_telegram', is_wp_error( $bot ) ? 'Telegram: ' . esc_html( $bot->get_error_message() ) : __( 'Telegram: the bot token is not valid.', 'woocommerce-apg-sms-notifications' ) );
 
 		return;
 	}
@@ -111,7 +103,7 @@ function apg_sms_conecta_telegram( $ajustes ) {
 	update_option( 'apg_sms_telegram', $estado, false );
 
 	if ( is_wp_error( $webhook ) ) {
-		add_settings_error( 'apg_sms_settings', 'apg_sms_telegram', 'Telegram: ' . $webhook->get_error_message() );
+		add_settings_error( 'apg_sms_settings', 'apg_sms_telegram', 'Telegram: ' . esc_html( $webhook->get_error_message() ) ); // settings_errors() pinta el mensaje sin escapar
 	}
 }
 
@@ -198,10 +190,16 @@ function apg_sms_webhook_telegram( $peticion ) {
 		return new WP_REST_Response( [ 'ok' => true ], 200 );
 	}
 
-	$pedido->update_meta_data( '_apg_sms_telegram_chat', $chat );
-	$pedido->save();
-	if ( $pedido->get_customer_id() ) { // Sus pedidos siguientes llegan al mismo chat
-		update_user_meta( $pedido->get_customer_id(), '_apg_sms_telegram_chat', $chat );
+	$vinculado = apg_sms_chat_telegram_del_pedido( $pedido );
+	if ( '' !== $vinculado && $vinculado !== $chat ) { // Ya apuntado a otro chat: el enlace no sirve para desviar los avisos del cliente a otro
+		return new WP_REST_Response( [ 'ok' => true ], 200 );
+	}
+	if ( '' === $vinculado ) {
+		$pedido->update_meta_data( '_apg_sms_telegram_chat', $chat );
+		$pedido->save();
+		if ( $pedido->get_customer_id() ) { // Sus pedidos siguientes llegan al mismo chat
+			update_user_meta( $pedido->get_customer_id(), '_apg_sms_telegram_chat', $chat );
+		}
 	}
 
 	$ajustes  = apg_sms_completa_ajustes( apg_sms_dame_ajustes() );

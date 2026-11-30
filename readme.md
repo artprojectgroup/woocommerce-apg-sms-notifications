@@ -11,7 +11,7 @@ Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
 
-Stable tag: 4.0.0
+Stable tag: 4.0.1
 WC requires at least: 5.6
 
 WC tested up to: 11.3.1
@@ -157,6 +157,19 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 *En ningún caso **Art Project Group** proporciona ningún tipo de soporte técnico gratuito.*
 
 ## Changelog
+
+### 4.0.1
+- Corregidos los textos de los mensajes, que ganaban entidades HTML cada vez que se guardaban los ajustes.
+- Corregido el aviso al propietario: no salía con sólo su mensaje elegido y salía dos veces con el retardo de los pedidos en espera.
+- Los estados personalizados envían su mensaje cuando se eligen en su propio selector, y sólo aparecen los que añaden otros plugins.
+- Sin ningún mensaje elegido en Send only these messages se envían todos, como ya mostraba la pantalla de ajustes.
+- Corregidos los mensajes que llegaban con entidades HTML en lugar de apóstrofos y del signo & en algunas pasarelas, y las credenciales con caracteres especiales que rompían el envío.
+- Corregidas las variables y contraseñas que perdían los caracteres siguientes a un signo de porcentaje al guardar, como %cart_discount%.
+- Corregidos el campo del móvil de envío, los pedidos sin país de facturación tratados como internacionales y la variable order_product, que cortaba las letras con tilde.
+- La pantalla de ajustes muestra los avisos de guardado y de error, y la ayuda de las variables enseña la sintaxis correcta.
+- Seguridad: el enlace de Telegram de un pedido ya no puede llevar sus avisos a otro chat, y se refuerza el formulario de los ajustes de la red.
+- El filtro apg_sms_send_message se aplica también a las notas al cliente.
+- Correcciones menores y limpieza de código.
 
 ### 4.0.0
 - API pública de pasarelas: añade tu propia pasarela de SMS, WhatsApp o Telegram desde otro plugin con el filtro apg_sms_gateways, con una pasarela de ejemplo documentada. Altiria y Twilio ya la usan.

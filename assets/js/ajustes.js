@@ -1,12 +1,52 @@
 /**
- * Pantalla de ajustes de WC - APG SMS Notifications: muestra u oculta los canales (WhatsApp,
- * Telegram), los campos de la pasarela elegida en cada canal y, en una red, todos los ajustes
- * propios cuando el sitio usa los de la red.
+ * Pantalla de ajustes de WC - APG SMS Notifications: muestra u oculta los campos de la pasarela
+ * elegida en cada canal, los mensajes elegidos con sus plantillas DLT y de WhatsApp, los canales
+ * (WhatsApp, Telegram) y, en una red, todos los ajustes propios cuando el sitio usa los de la red.
  */
 ( function ( $ ) {
 	'use strict';
 
 	$( function () {
+		// Pestaña SMS: los campos de la pasarela elegida, los mensajes elegidos y sus plantillas DLT,
+		// que sólo cuentan si está marcada la casilla DLT de esa pasarela (MSG91, Moplet).
+		function sms() {
+			var $servicio = $( 'select.servicio' );
+			var elegida   = $servicio.val();
+			var dlt       = elegida ? $( '#apg-sms-pestana-sms tr.' + elegida + ' input.dlt' ).is( ':checked' ) : false;
+			var mensajes  = $( 'select.mensajes' ).val() || [];
+			var todos     = ! mensajes.length || -1 !== mensajes.indexOf( 'todos' ); // Sin nada elegido se envían todos
+			var estados   = $( 'select.estados_personalizados' ).val() || [];
+
+			$servicio.find( 'option' ).each( function () {
+				var valor = $( this ).val();
+
+				if ( valor ) {
+					$( '#apg-sms-pestana-sms tr.' + valor ).toggle( valor === elegida );
+				}
+			} );
+			$( 'select.mensajes option' ).each( function () {
+				var clave   = $( this ).val();
+				var visible = todos || -1 !== mensajes.indexOf( clave );
+
+				if ( 'todos' !== clave ) {
+					$( '#apg-sms-pestana-sms tr.' + clave ).toggle( visible );
+					$( '#apg-sms-pestana-sms tr.dlt_' + clave ).toggle( visible && dlt );
+				}
+			} );
+			$( 'tr.apg-sms-estado, tr.apg-sms-estado-dlt' ).each( function () {
+				var $fila   = $( this );
+				var visible = -1 !== estados.indexOf( String( $fila.data( 'estado' ) ) );
+
+				$fila.toggle( visible && ( $fila.hasClass( 'apg-sms-estado' ) || dlt ) );
+			} );
+			$( 'tr.campo_envio' ).toggle( $( 'input.envio' ).is( ':checked' ) );
+			$( 'tr.campo_debug' ).toggle( $( 'input.debug' ).is( ':checked' ) );
+		}
+
+		$( 'select.servicio, select.mensajes, select.estados_personalizados' ).on( 'change', sms );
+		$( '#apg-sms-pestana-sms' ).on( 'change', 'input.dlt, input.envio, input.debug', sms );
+		sms();
+
 		// Cada canal: sin su casilla marcada, solo se ve la casilla.
 		function canal( $tabla ) {
 			var activo = $tabla.find( 'input.apg-canal' ).is( ':checked' );

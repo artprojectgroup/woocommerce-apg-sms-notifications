@@ -5,7 +5,7 @@ Tags: SMS notifications, SMS gateway, SMS messages
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.0.0
+Stable tag: 4.0.1
 WC requires at least: 5.6
 WC tested up to: 11.3.1
 License: GNU General Public License v3 or later
@@ -139,6 +139,18 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 3. Telegram tab: the bot, the owner chats and customer sign-up from the order.
 
 == Changelog ==
+= 4.0.1 =
+* Fixed the message texts, which gained HTML entities every time the settings were saved.
+* Fixed the owner notification: it was not sent with only the owner message selected, and it was sent twice with the on-hold delay.
+* Custom order statuses send their message when they are selected in their own selector, and only the statuses added by other plugins are listed.
+* With no message selected in Send only these messages, all of them are sent, as the settings screen already showed.
+* Fixed messages arriving with HTML entities instead of apostrophes and ampersands on some gateways, and credentials with special characters breaking the request.
+* Fixed variables and passwords losing the characters after a percent sign when saving, such as %cart_discount%.
+* Fixed the shipping mobile field, orders without billing country being treated as international, and the order_product variable cutting accented letters.
+* The settings screen shows the saved and error notices, and the variables help shows the right syntax.
+* Security: an order's Telegram link can no longer move its notifications to another chat, and the network settings form is hardened.
+* The apg_sms_send_message filter also applies to customer notes.
+* Minor fixes and code clean-up.
 = 4.0.0 =
 * Public gateway API: add your own SMS, WhatsApp or Telegram gateway from another plugin with the apg_sms_gateways filter, with a documented example gateway. Altiria and Twilio already use it.
 * Fixed the international dial code: numbers are normalized to E.164 using the billing country, numbers typed with + or 00 are kept as they are, and a new setting turns it off.

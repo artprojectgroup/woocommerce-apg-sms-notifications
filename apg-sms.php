@@ -2,7 +2,7 @@
 /*
 Plugin Name: WC - APG SMS Notifications
 Requires Plugins: woocommerce
-Version: 4.0.0
+Version: 4.0.1
 Plugin URI: https://wordpress.org/plugins/woocommerce-apg-sms-notifications/
 Description: Add to WooCommerce SMS notifications to your clients for order status changes. Also you can receive an SMS message when the shop get a new order and select if you want to send international SMS. The plugin add the international dial code automatically to the client phone number.
 Author URI: https://artprojectgroup.es/
@@ -11,7 +11,6 @@ License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 5.0
 Requires PHP: 7.4
-Tested up to: 7.2
 WC requires at least: 5.6
 WC tested up to: 11.3.1
 Text Domain: woocommerce-apg-sms-notifications
@@ -33,14 +32,14 @@ define( 'DIRECCION_apg_sms', plugin_basename( __FILE__ ) );
  *
  * @var string
  */
-define( 'VERSION_apg_sms', '4.0.0' );
+define( 'VERSION_apg_sms', '4.0.1' );
 
 // Funciones generales de APG
-include_once( 'includes/admin/funciones-apg.php' );
+include_once __DIR__ . '/includes/admin/funciones-apg.php';
 
 // ¿Está activo WooCommerce?
-include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
-if ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_network_only_plugin( 'woocommerce/woocommerce.php' ) ) {
+include_once ABSPATH . 'wp-admin/includes/plugin.php';
+if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) { // También cuando está activado en la red
     // Añade compatibilidad con HPOS
     add_action( 'before_woocommerce_init', function () {
         if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
@@ -49,23 +48,23 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_network_only_plugin
     } );
 
     // Cargamos funciones necesarias
-	include_once( 'includes/admin/funciones.php' );
-	include_once( 'includes/admin/ajustes.php' );
+	include_once __DIR__ . '/includes/admin/funciones.php';
+	include_once __DIR__ . '/includes/admin/ajustes.php';
 
 	// Contrato de pasarelas, su registro y las pasarelas que ya lo cumplen
-	include_once( 'includes/clases/class-apg-sms-gateway.php' );
-	include_once( 'includes/clases/class-apg-sms-gateways.php' );
-	include_once( 'includes/pasarelas/class-apg-sms-gateway-altiria.php' );
-	include_once( 'includes/pasarelas/class-apg-sms-gateway-twilio.php' );
-	include_once( 'includes/pasarelas/class-apg-sms-gateway-whatsapp-cloud.php' );
-	include_once( 'includes/pasarelas/class-apg-sms-gateway-telegram.php' );
+	include_once __DIR__ . '/includes/clases/class-apg-sms-gateway.php';
+	include_once __DIR__ . '/includes/clases/class-apg-sms-gateways.php';
+	include_once __DIR__ . '/includes/pasarelas/class-apg-sms-gateway-altiria.php';
+	include_once __DIR__ . '/includes/pasarelas/class-apg-sms-gateway-twilio.php';
+	include_once __DIR__ . '/includes/pasarelas/class-apg-sms-gateway-whatsapp-cloud.php';
+	include_once __DIR__ . '/includes/pasarelas/class-apg-sms-gateway-telegram.php';
 
 	// API pública: apg_sms_send() y apg_sms_channel_ready() para otros plugins
-	include_once( 'includes/api.php' );
+	include_once __DIR__ . '/includes/api.php';
 
 	// Telegram: alta de clientes por el bot. Multisitio: ajustes de la red.
-	include_once( 'includes/admin/telegram.php' );
-	include_once( 'includes/admin/multisitio.php' );
+	include_once __DIR__ . '/includes/admin/telegram.php';
+	include_once __DIR__ . '/includes/admin/multisitio.php';
 
 	// Comprobamos si está instalado y activo WPML.
 	// ICL_SITEPRESS_VERSION se define al cargar WPML y siempre antes que icl_object_id, que esta
@@ -127,14 +126,6 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_network_only_plugin
         }
 	}
 	
-	// Actualiza las traducciones (cambio propuesto en https://wordpress.org/support/topic/wpml-registration-of-strings-on-all-page-loads/)
-    add_action( 'update_option_apg_sms_settings', function () {
-        global $wpml_activo;
-        
-        if ( $wpml_activo ) {
-            apg_registra_wpml( get_option( 'apg_sms_settings' ) );
-        }
-    } );
 
 	/**
 	 * Renderiza la pagina de ajustes del plugin.
@@ -147,8 +138,8 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_network_only_plugin
 		// El formulario edita los ajustes propios del sitio, aunque herede los de la red.
 		$apg_sms_settings = get_option( 'apg_sms_settings' );
 		$apg_sms_contexto = 'sitio';
-		include( 'includes/admin/funciones-formulario.php' );
-		include( 'includes/formulario.php' );
+		include __DIR__ . '/includes/admin/funciones-formulario.php';
+		include __DIR__ . '/includes/formulario.php';
 	}
 
 	/**
@@ -220,7 +211,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_network_only_plugin
 	 */
 	function apg_sms_update( $apg_sms_settings ) {
 		$apg_sms_settings   = apg_sms_sanea_ajustes( $apg_sms_settings ); // Nada se guarda sin validar: la pasarela y los campos de seleccion contra su lista blanca, el resto saneado segun su tipo.
-        apg_registra_wpml( $apg_sms_settings );
+        apg_registra_wpml( $apg_sms_settings ); // Sólo al guardar, nunca en cada carga (https://wordpress.org/support/topic/wpml-registration-of-strings-on-all-page-loads/)
 		
 		return $apg_sms_settings;
 	}
@@ -229,178 +220,108 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_network_only_plugin
 	 * Procesa el envio de SMS cuando cambia el estado del pedido.
 	 *
 	 * @param int  $numero_de_pedido ID del pedido.
-	 * @param bool $temporizador     Si se ejecuta desde temporizador.
+	 * @param bool $temporizador     True desde el temporizador y desde el retardo: el aviso al propietario ya salio al entrar el pedido y no se repite.
 	 * @return void
 	 */
 	function apg_sms_procesa_estados( $numero_de_pedido, $temporizador = false ) {
-		global $apg_sms_settings, $wpml_activo, $mensajes;
-		
-		$pedido   = wc_get_order( $numero_de_pedido );
+		global $apg_sms_settings, $mensajes;
+
+		$pedido = wc_get_order( $numero_de_pedido );
 		if ( ! $pedido ) { // El pedido puede haberse borrado entre el evento programado y su ejecucion
 			return;
 		}
-		$apg_sms_settings   = apg_sms_completa_ajustes( $apg_sms_settings );
-		$estado   = is_callable( [ $pedido, 'get_status' ] ) ? $pedido->get_status() : $pedido->status;
-        
-        // Inicializa el mensaje para un estado personalizado
-        if ( ! isset( $mensajes[ $estado ] ) ) {
-            $mensajes[ $estado ]  = $estado;
-        }
+		$apg_sms_settings = apg_sms_completa_ajustes( $apg_sms_settings );
+		$estado           = $pedido->get_status();
+		$elegidos         = apg_sms_mensajes_elegidos( $apg_sms_settings );
+		$todos            = in_array( 'todos', $elegidos, true );
 
-		// Comprobamos si se tiene que enviar el mensaje o no
-		if ( isset( $apg_sms_settings[ 'mensajes' ] ) ) {
-			if ( ( $estado == 'on-hold' || $estado == 'processing' ) && ! array_intersect( [ "todos", "mensaje_pedido", $mensajes[ $estado ] ], $apg_sms_settings[ 'mensajes' ] ) ) {
-				return;
-			} elseif ( ! array_intersect( [ "todos", $mensajes[ $estado ] ], $apg_sms_settings[ 'mensajes' ] ) ) {
-				return;
-			}
+		// Los estados de WooCommerce se eligen en «Send only these messages»; los personalizados, en su propio selector.
+		if ( isset( $mensajes[ $estado ] ) ) {
+			$clave_cliente = $mensajes[ $estado ];
+			$al_cliente    = $todos || in_array( $clave_cliente, $elegidos, true );
 		} else {
+			$clave_cliente = $estado;
+			$al_cliente    = in_array( $estado, (array) $apg_sms_settings['estados_personalizados'], true );
+		}
+		$al_propietario = ! $temporizador && in_array( $estado, [ 'on-hold', 'processing' ], true ) && '1' === (string) $apg_sms_settings['notificacion'] && ( $todos || in_array( 'mensaje_pedido', $elegidos, true ) );
+		if ( ! $al_cliente && ! $al_propietario ) {
 			return;
 		}
 
-        // Permitir que otros plugins impidan que se envíe el SMS
+		// Permitir que otros plugins impidan que se envíe el SMS
 		if ( ! apply_filters( 'apg_sms_send_message', true, $pedido ) ) {
 			return;
 		}
 
-		// Recoge datos del formulario de facturación
-		$billing_country		= is_callable( [ $pedido, 'get_billing_country' ] ) ? $pedido->get_billing_country() : $pedido->billing_country;
-		$billing_phone			= is_callable( [ $pedido, 'get_billing_phone' ] ) ? $pedido->get_billing_phone() : $pedido->billing_phone;
-		$shipping_country		= is_callable( [ $pedido, 'get_shipping_country' ] ) ? $pedido->get_shipping_country() : $pedido->shipping_country;
-		$campo_envio			= esc_attr( $pedido->get_meta( $apg_sms_settings[ 'campo_envio' ], true ) );
-		$telefono				= apg_sms_procesa_el_telefono( $pedido, $billing_phone, esc_attr( $apg_sms_settings[ 'servicio' ] ) );
-		$telefono_envio			= apg_sms_procesa_el_telefono( $pedido, $campo_envio, esc_attr( $apg_sms_settings[ 'servicio' ] ), false, true );
-		$enviar_envio			= ( ! empty( $telefono_envio ) && $telefono != $telefono_envio && isset( $apg_sms_settings[ 'envio' ] ) && $apg_sms_settings[ 'envio' ] == 1 ) ? true : false;
-		$internacional			= ( isset( $billing_country ) && ( WC()->countries->get_base_country() != $billing_country ) ) ? true : false;
-		$internacional_envio	= ( isset( $shipping_country ) && ( WC()->countries->get_base_country() != $shipping_country ) ) ? true : false;
-        
-		// Teléfono propietario
-		if ( false !== strpos( (string) $apg_sms_settings[ 'telefono' ], "|" ) ) { // Existe más de uno
-			$administradores = explode( "|", esc_attr( $apg_sms_settings[ 'telefono' ] ) );
-			foreach ( $administradores as $administrador ) {
-				$telefono_propietario[]	= apg_sms_procesa_el_telefono( $pedido, $administrador, esc_attr( $apg_sms_settings[ 'servicio' ] ), true );
-			}
-		} else {
-			$telefono_propietario = apg_sms_procesa_el_telefono( $pedido, esc_attr( $apg_sms_settings[ 'telefono' ] ), esc_attr( $apg_sms_settings[ 'servicio' ] ), true );	
-		}
+		include_once __DIR__ . '/includes/admin/proveedores.php';
+		$variables = esc_textarea( $apg_sms_settings['variables'] );
+		$contexto  = [ 'order' => $pedido, 'variables' => $variables, 'note' => '' ];
 
-        // Genera los textos personalizados indexados por su clave. Un array en lugar de variables
-        // variables: un estado personalizado puede llamarse igual que cualquier variable de
-        // esta funcion ($pedido, $estado, $apg_sms_settings...) y sobrescribirla.
-        $textos = [];
-        foreach ( $mensajes as $clave_de_mensaje ) {
-            $texto_guardado = isset( $apg_sms_settings[ $clave_de_mensaje ] ) ? $apg_sms_settings[ $clave_de_mensaje ] : '';
-            if ( apg_sms_wpml_cadenas_antiguas() || ! $wpml_activo ) { // API de cadenas de String Translation, o WPML no instalado
-                $textos[ $clave_de_mensaje ]    = ( $wpml_activo ) ? icl_translate( 'apg_sms', $clave_de_mensaje, esc_textarea( $texto_guardado ) ) : esc_textarea( $texto_guardado );
-            } elseif ( $wpml_activo ) { // WPML versión 3.2 o superior
-                $textos[ $clave_de_mensaje ]    = apply_filters( 'wpml_translate_single_string', esc_textarea( $texto_guardado ), 'apg_sms', $clave_de_mensaje );
-            } else {
-                $textos[ $clave_de_mensaje ]    = esc_textarea( $texto_guardado );
-            }
-        }
-		
-		// Cargamos los proveedores SMS
-		include_once( 'includes/admin/proveedores.php' );
-        
-		// Envía el SMS
-        $variables  = esc_textarea( $apg_sms_settings[ 'variables' ] );
-        
-        // Datos del envío para WhatsApp y las pasarelas del contrato
-        $contexto   = [ 'order' => $pedido, 'variables' => $variables, 'note' => '' ];
-
-        // Mensaje SMS
-        if ( $estado == 'on-hold' ) { // Pedido en espera
-            // Mensaje para el/los propietarios
-            if ( !! array_intersect( [ "todos", "mensaje_pedido" ], $apg_sms_settings[ 'mensajes' ] ) && isset( $apg_sms_settings[ 'notificacion' ] ) && $apg_sms_settings[ 'notificacion' ] == 1 && ! $temporizador ) { // Evita el envío en el temporizador
-                $mensaje_propietario = apg_sms_procesa_variables( $textos[ 'mensaje_pedido' ], $pedido, $variables );
-                foreach ( array_filter( (array) $telefono_propietario ) as $administrador ) {
-                    apg_sms_envia( $apg_sms_settings, $administrador, $mensaje_propietario, $estado, true, $contexto ); // Mensaje para el/los propietarios
-                }
-                apg_sms_envia_telegram( $apg_sms_settings, $mensaje_propietario, $estado, true, $pedido );
-            }
-            // Mensaje para el cliente
-            if ( !! array_intersect( [ "todos", $mensajes[ $estado ] ], $apg_sms_settings[ 'mensajes' ] ) ) {
-                // Limpia el temporizador para pedidos recibidos
-                wp_clear_scheduled_hook( 'apg_sms_ejecuta_el_temporizador' );
-
-                // Retardo para pedidos recibidos
-                if ( isset( $apg_sms_settings[ 'retardo' ] ) && $apg_sms_settings[ 'retardo' ] > 0 && ( ! intval( $pedido->get_meta( 'apg_sms_retardo_enviado', true ) ) == 1 ) ) {
-                    wp_schedule_single_event( time() + ( absint( $apg_sms_settings[ 'retardo' ] ) * 60 ), 'apg_sms_ejecuta_el_retraso', [ $numero_de_pedido ] );
-                    $pedido->update_meta_data( 'apg_sms_retardo_enviado', -1 );
-					$pedido->save();
-                } else { // Envío normal
-                    $mensaje = apg_sms_procesa_variables( $textos[ $mensajes[ $estado ] ], $pedido, $variables ); // Mensaje para el cliente
-                }
-
-                // Temporizador para pedidos recibidos
-                if ( isset( $apg_sms_settings[ 'temporizador' ] ) && $apg_sms_settings[ 'temporizador' ] > 0 ) {
-                    wp_schedule_single_event( time() + ( absint( $apg_sms_settings[ 'temporizador' ] ) * 60 * 60 ), 'apg_sms_ejecuta_el_temporizador' );
-                }
-            }            
-        } elseif ( $estado == 'processing' ) { // Pedido procesando
-            // Mensaje para el/los propietarios
-            if ( !! array_intersect( [ "todos", "mensaje_pedido" ], $apg_sms_settings[ 'mensajes' ] ) && isset( $apg_sms_settings[ 'notificacion' ] ) && $apg_sms_settings[ 'notificacion' ] == 1 ) {
-                $mensaje_propietario = apg_sms_procesa_variables( $textos[ 'mensaje_pedido' ], $pedido, $variables );
-                foreach ( array_filter( (array) $telefono_propietario ) as $administrador ) {
-                    apg_sms_envia( $apg_sms_settings, $administrador, $mensaje_propietario, $estado, true, $contexto ); // Mensaje para el/los propietarios
-                }
-                apg_sms_envia_telegram( $apg_sms_settings, $mensaje_propietario, $estado, true, $pedido );
-            }
-            // Mensaje para el cliente
-            if ( !! array_intersect( [ "todos", $mensajes[ $estado ] ], $apg_sms_settings[ 'mensajes' ] ) ) {
-                $mensaje = apg_sms_procesa_variables( $textos[ $mensajes[ $estado ] ], $pedido, $variables );
-            }            
-        } elseif ( $estado != 'on-hold' && $estado != 'processing' ) { // El resto de estados
-            if ( !! array_intersect( [ "todos", $mensajes[ $estado ] ], $apg_sms_settings[ 'mensajes' ] ) ) {
-                $mensaje = apg_sms_procesa_variables( $textos[ $mensajes[ $estado ] ], $pedido, $variables );
-            } else {
-                $mensaje = apg_sms_procesa_variables( isset( $textos[ $estado ] ) ? $textos[ $estado ] : '', $pedido, $variables );            
-            }
-        }
-
-        // Se envía el mensaje SMS si no se ha enviado aún
-		if ( isset( $mensaje ) && ( ! $internacional || ( isset( $apg_sms_settings[ 'internacional' ] ) && $apg_sms_settings[ 'internacional' ] == 1 ) ) ) {
-			foreach ( array_filter( (array) $telefono ) as $cliente ) {
-				apg_sms_envia( $apg_sms_settings, $cliente, $mensaje, $estado, false, $contexto ); // Mensaje para el/los teléfonos de facturación
-			}
-			if ( $enviar_envio ) {
-				apg_sms_envia( $apg_sms_settings, $telefono_envio, $mensaje, $estado, false, $contexto ); // Mensaje para el teléfono de envío
+		// Mensaje para el/los propietarios
+		if ( $al_propietario ) {
+			$mensaje_propietario = apg_sms_procesa_variables( apg_sms_texto_del_mensaje( $apg_sms_settings, 'mensaje_pedido' ), $pedido, $variables );
+			if ( '' !== trim( $mensaje_propietario ) ) { // Sin texto no se gasta saldo
+				foreach ( apg_sms_telefonos_del_propietario( $pedido, $apg_sms_settings ) as $administrador ) {
+					apg_sms_envia( $apg_sms_settings, $administrador, $mensaje_propietario, $estado, true, $contexto );
+				}
+				apg_sms_envia_telegram( $apg_sms_settings, $mensaje_propietario, $estado, true, $pedido );
 			}
 		}
-		if ( isset( $mensaje ) ) { // Telegram no depende del país: sólo de que el cliente se haya apuntado
-			apg_sms_envia_telegram( $apg_sms_settings, $mensaje, $estado, false, $pedido );
+		if ( ! $al_cliente ) {
+			return;
+		}
+
+		if ( 'on-hold' === $estado ) { // Pedido en espera: temporizador y retardo
+			wp_clear_scheduled_hook( 'apg_sms_ejecuta_el_temporizador' );
+			if ( absint( $apg_sms_settings['temporizador'] ) > 0 ) {
+				wp_schedule_single_event( time() + ( absint( $apg_sms_settings['temporizador'] ) * HOUR_IN_SECONDS ), 'apg_sms_ejecuta_el_temporizador' );
+			}
+
+			$retardo            = absint( $apg_sms_settings['retardo'] );
+			$estado_del_retardo = (int) $pedido->get_meta( 'apg_sms_retardo_enviado', true ); // 0: sin programar, -1: programado, 1: ya enviado
+			if ( -1 === $estado_del_retardo && ! wp_next_scheduled( 'apg_sms_ejecuta_el_retraso', [ $pedido->get_id() ] ) ) { // Programado, pero el evento se perdió: se vuelve a programar
+				$estado_del_retardo = 0;
+			}
+			if ( $retardo > 0 && 0 === $estado_del_retardo ) {
+				wp_schedule_single_event( time() + ( $retardo * MINUTE_IN_SECONDS ), 'apg_sms_ejecuta_el_retraso', [ $pedido->get_id() ] );
+				$pedido->update_meta_data( 'apg_sms_retardo_enviado', -1 );
+				$pedido->save();
+
+				return;
+			}
+			if ( $retardo > 0 && -1 === $estado_del_retardo ) { // Ya programado: lo envía apg_sms_retardo()
+				return;
+			}
+		}
+
+		// Mensaje para el cliente
+		$mensaje = apg_sms_procesa_variables( apg_sms_texto_del_mensaje( $apg_sms_settings, $clave_cliente ), $pedido, $variables );
+		if ( '' !== trim( $mensaje ) ) { // Sin texto no se gasta saldo
+			apg_sms_envia_al_cliente( $apg_sms_settings, $pedido, $mensaje, $estado, $contexto );
 		}
 	}
 	add_action( 'woocommerce_order_status_changed', 'apg_sms_procesa_estados', 10 ); // Funciona cuando el pedido cambia de estado
-	
-    /**
-     * Ejecuta el envio con retraso para pedidos en espera.
-     *
-     * @param int $numero_de_pedido ID del pedido.
-     * @return void
-     */
- 	function apg_sms_retardo( $numero_de_pedido ) {
- 		global $apg_sms_settings;
-        
- 		if ( $pedido = wc_get_order( intval( $numero_de_pedido ) ) ) {
- 			$retraso_enviado    = $pedido->get_meta( 'apg_sms_retardo_enviado', true );
- 			$estado             = is_callable( [ $pedido, 'get_status' ] ) ? $pedido->get_status() : $pedido->status;
- 			if ( intval( $retraso_enviado ) == -1 ) { // Solo enviamos si no ha cambiado de estado
- 				$pedido->update_meta_data( 'apg_sms_retardo_enviado', 1 );		 			
-                if ( $estado == 'on-hold' ) {
-                    apg_sms_procesa_estados( $numero_de_pedido );		 				
-                    $retraso_enviado    = $pedido->get_meta( 'apg_sms_retardo_enviado', true );
-                    if ( intval( $retraso_enviado ) == -1 ) {
-                        $pedido->update_meta_data( 'apg_sms_retardo_enviado', 1 );
-                        apg_sms_procesa_estados( $numero_de_pedido );
-                    }
-                }
-				$pedido->save();
-            }
-        }
-    }
- 	add_action( 'apg_sms_ejecuta_el_retraso', 'apg_sms_retardo' );
-    
+
+	/**
+	 * Ejecuta el envio con retraso para pedidos en espera.
+	 *
+	 * @param int $numero_de_pedido ID del pedido.
+	 * @return void
+	 */
+	function apg_sms_retardo( $numero_de_pedido ) {
+		$pedido = wc_get_order( absint( $numero_de_pedido ) );
+		if ( ! $pedido || -1 !== (int) $pedido->get_meta( 'apg_sms_retardo_enviado', true ) ) { // Sólo el envío que sigue pendiente
+			return;
+		}
+
+		$pedido->update_meta_data( 'apg_sms_retardo_enviado', 1 );
+		$pedido->save(); // Antes de enviar: apg_sms_procesa_estados() vuelve a leer el pedido
+		if ( 'on-hold' === $pedido->get_status() ) { // Sólo si no ha cambiado de estado
+			apg_sms_procesa_estados( $pedido->get_id(), true );
+		}
+	}
+	add_action( 'apg_sms_ejecuta_el_retraso', 'apg_sms_retardo' );
+
 	/**
 	 * Ejecuta el temporizador para pedidos en espera.
 	 *
@@ -408,22 +329,19 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_network_only_plugin
 	 */
 	function apg_sms_temporizador() {
 		global $apg_sms_settings;
-		
-		$horas   = isset( $apg_sms_settings[ 'temporizador' ] ) ? absint( $apg_sms_settings[ 'temporizador' ] ) : 0;
+
+		$horas = isset( $apg_sms_settings['temporizador'] ) ? absint( $apg_sms_settings['temporizador'] ) : 0;
 		if ( ! $horas ) { // Control
 			return;
 		}
 
 		$pedidos = wc_get_orders( [
-			'limit'			=> -1,
-			'date_created'	=> '<' . ( time() - ( $horas * 60 * 60 ) - 1 ),
-			'status'		=> 'on-hold',
+			'limit'        => -1,
+			'date_created' => '<' . ( time() - ( $horas * HOUR_IN_SECONDS ) - 1 ),
+			'status'       => 'on-hold',
 		] );
-
-		if ( $pedidos ) {
-			foreach ( $pedidos as $pedido ) {
-				apg_sms_procesa_estados( is_callable( [ $pedido, 'get_id' ] ) ? $pedido->get_id() : $pedido->id, true );
-			}
+		foreach ( $pedidos as $pedido ) {
+			apg_sms_procesa_estados( $pedido->get_id(), true );
 		}
 	}
 	add_action( 'apg_sms_ejecuta_el_temporizador', 'apg_sms_temporizador' );
@@ -435,58 +353,29 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_network_only_plugin
 	 * @return void
 	 */
 	function apg_sms_procesa_notas( $datos ) {
-		global $apg_sms_settings, $wpml_activo;
-		
-		// Comprobamos si se tiene que enviar el mensaje
-		if ( isset( $apg_sms_settings[ 'mensajes' ] ) && ! array_intersect( [ "todos", "mensaje_nota" ], $apg_sms_settings[ 'mensajes' ] ) ) {
-			return;
-		}
-	
-		// Pedido
-		$numero_de_pedido		= $datos[ 'order_id' ];
-		$pedido					= wc_get_order( $numero_de_pedido );
+		global $apg_sms_settings;
+
+		$pedido = wc_get_order( isset( $datos['order_id'] ) ? $datos['order_id'] : 0 );
 		if ( ! $pedido ) { // Control
 			return;
 		}
-		$apg_sms_settings		= apg_sms_completa_ajustes( $apg_sms_settings );
-		// Recoge datos del formulario de facturación
-		$billing_country		= is_callable( [ $pedido, 'get_billing_country' ] ) ? $pedido->get_billing_country() : $pedido->billing_country;
-		$billing_phone			= is_callable( [ $pedido, 'get_billing_phone' ] ) ? $pedido->get_billing_phone() : $pedido->billing_phone;
-		$shipping_country		= is_callable( [ $pedido, 'get_shipping_country' ] ) ? $pedido->get_shipping_country() : $pedido->shipping_country;	
-		$campo_envio			= $pedido->get_meta( esc_attr( $apg_sms_settings[ 'campo_envio' ] ), true );
-		$telefono				= apg_sms_procesa_el_telefono( $pedido, $billing_phone, esc_attr( $apg_sms_settings[ 'servicio' ] ) );
-		$telefono_envio			= apg_sms_procesa_el_telefono( $pedido, $campo_envio, esc_attr( $apg_sms_settings[ 'servicio' ] ), false, true );
-		$enviar_envio			= ( ! empty( $telefono_envio ) && $telefono != $telefono_envio && isset( $apg_sms_settings[ 'envio' ] ) && $apg_sms_settings[ 'envio' ] == 1 ) ? true : false; // Sin teléfono de envío no hay a quién mandarlo
-		$internacional			= ( $billing_country && ( WC()->countries->get_base_country() != $billing_country ) ) ? true : false;
-		$internacional_envio	= ( $shipping_country && ( WC()->countries->get_base_country() != $shipping_country ) ) ? true : false;
+		$apg_sms_settings = apg_sms_completa_ajustes( $apg_sms_settings );
+		if ( ! array_intersect( [ 'todos', 'mensaje_nota' ], apg_sms_mensajes_elegidos( $apg_sms_settings ) ) ) {
+			return;
+		}
 
-        // Genera la variable con el texto personalizado
-		$nota_guardada		= isset( $apg_sms_settings[ 'mensaje_nota' ] ) ? $apg_sms_settings[ 'mensaje_nota' ] : '';
-		if ( apg_sms_wpml_cadenas_antiguas() || ! $wpml_activo ) { // API de cadenas de String Translation, o WPML no instalado
-			$mensaje_nota		= ( $wpml_activo ) ? icl_translate( 'apg_sms', 'mensaje_nota', esc_textarea( $nota_guardada ) ) : esc_textarea( $nota_guardada );
-		} elseif ( $wpml_activo ) { // WPML versión 3.2 o superior
-			$mensaje_nota		= apply_filters( 'wpml_translate_single_string', esc_textarea( $nota_guardada ), 'apg_sms', 'mensaje_nota' );
-		} else {
-			$mensaje_nota		= esc_textarea( $nota_guardada );
+		// Permitir que otros plugins impidan que se envíe el SMS
+		if ( ! apply_filters( 'apg_sms_send_message', true, $pedido ) ) {
+			return;
 		}
-		
-		// Cargamos los proveedores SMS
-		include_once( 'includes/admin/proveedores.php' );
-        
-		// Envía el SMS
-		$variables		= esc_textarea( $apg_sms_settings[ 'variables' ] );
-		$nota_cliente	= wptexturize( isset( $datos[ 'customer_note' ] ) ? $datos[ 'customer_note' ] : '' );
-		$texto_de_nota	= apg_sms_procesa_variables( $mensaje_nota, $pedido, $variables, $nota_cliente );
-		$contexto		= [ 'order' => $pedido, 'variables' => $variables, 'note' => $nota_cliente ];
-		if ( ! $internacional || ( isset( $apg_sms_settings[ 'internacional' ] ) && $apg_sms_settings[ 'internacional' ] == 1 ) ) {
-			foreach ( array_filter( (array) $telefono ) as $cliente ) {
-				apg_sms_envia( $apg_sms_settings, $cliente, $texto_de_nota, 'mensaje_nota', false, $contexto ); // Mensaje para el/los teléfonos de facturación
-			}
-			if ( $enviar_envio ) {
-				apg_sms_envia( $apg_sms_settings, $telefono_envio, $texto_de_nota, 'mensaje_nota', false, $contexto ); // Mensaje para el teléfono de envío
-			}
+
+		include_once __DIR__ . '/includes/admin/proveedores.php';
+		$variables     = esc_textarea( $apg_sms_settings['variables'] );
+		$nota_cliente  = wptexturize( isset( $datos['customer_note'] ) ? $datos['customer_note'] : '' );
+		$texto_de_nota = apg_sms_procesa_variables( apg_sms_texto_del_mensaje( $apg_sms_settings, 'mensaje_nota' ), $pedido, $variables, $nota_cliente );
+		if ( '' !== trim( $texto_de_nota ) ) { // Sin texto no se gasta saldo
+			apg_sms_envia_al_cliente( $apg_sms_settings, $pedido, $texto_de_nota, 'mensaje_nota', [ 'order' => $pedido, 'variables' => $variables, 'note' => $nota_cliente ] );
 		}
-		apg_sms_envia_telegram( $apg_sms_settings, $texto_de_nota, 'mensaje_nota', false, $pedido );
 	}
 	add_action( 'woocommerce_new_customer_note', 'apg_sms_procesa_notas', 10 );
 } else {
@@ -502,6 +391,9 @@ function apg_sms_requiere_wc() {
 	global $apg_sms;
 
 	if ( ! current_user_can( 'activate_plugins' ) ) { // Desactivar un plugin no es cosa de cualquiera que entre al escritorio
+		return;
+	}
+	if ( is_multisite() && is_plugin_active_for_network( DIRECCION_apg_sms ) ) { // Activado en la red: un sitio sin WooCommerce no puede desactivarlo, y el plugin no hace nada en él
 		return;
 	}
 
@@ -525,6 +417,7 @@ function apg_sms_desinstalar() {
 	} else {
 		apg_sms_desinstalar_sitio();
 	}
+	delete_metadata( 'user', 0, '_apg_sms_telegram_chat', '', true ); // Los usuarios son de toda la red
 }
 
 /**
@@ -536,6 +429,8 @@ function apg_sms_desinstalar_sitio() {
 	delete_option( 'apg_sms_settings' );
 	delete_option( 'apg_sms_aviso_proveedores' );
 	delete_option( 'apg_sms_telegram' );
+	wp_unschedule_hook( 'apg_sms_ejecuta_el_temporizador' );
+	wp_unschedule_hook( 'apg_sms_ejecuta_el_retraso' );
 	delete_transient( 'apg_sms_plugin' ); // Transitorio de versiones anteriores a la 3.3.0
 	delete_transient( 'apg_sms_valoracion' );
 }

@@ -18,10 +18,6 @@ table.apg-table,
 .imagen:hover,
 .estrellas .star-rating .star:hover,
 div.informacion a:hover {
-	-ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=80)";
-	filter: alpha(opacity=80);
-	-moz-opacity: 0.8;
-	-khtml-opacity: 0.8;
 	opacity: 0.8;
 }
 
@@ -100,15 +96,10 @@ div.informacion a {
 
 table.apg-table .select2-container,
 table.apg-table textarea,
-table.apg-table input[type="text"],
-table.apg-table input[type="number"] {
+table.apg-table input[type="text"] {
 	min-width: 100%;
 	max-width: 100%;
 	width: 100% !important;
-}
-
-table.apg-table td.horas .select2-container {
-	max-width: 49.41% !important;
 }
 
 table.apg-table textarea {
