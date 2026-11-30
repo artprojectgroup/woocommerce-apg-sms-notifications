@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T11:53:52+00:00\n"
+"POT-Creation-Date: 2026-11-30T15:54:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-apg-sms-notifications\n"
@@ -478,19 +478,19 @@ msgstr ""
 msgid "Template ID for %s"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:321
+#: includes/admin/funciones-formulario.php:327
 msgid "template name"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:321
+#: includes/admin/funciones-formulario.php:327
 msgid "Template name"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:322
+#: includes/admin/funciones-formulario.php:328
 msgid "Template language"
 msgstr ""
 
-#: includes/admin/funciones-formulario.php:324
+#: includes/admin/funciones-formulario.php:330
 msgid "Template parameters, one per line"
 msgstr ""
 
@@ -812,7 +812,7 @@ msgid "In the Telegram tab. Telegram is free, but a bot cannot write to a phone 
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:159
-msgid "Your Telegram chat ID"
+msgid "Your Telegram chat IDs"
 msgstr ""
 
 #: includes/clases/class-apg-sms-help.php:159
@@ -981,6 +981,7 @@ msgstr ""
 
 #. translators: %s: Order status label.
 #: includes/formulario.php:182
+#: includes/formulario.php:348
 #, php-format
 msgid "%s state custom message:"
 msgstr ""
@@ -1051,49 +1052,49 @@ msgstr ""
 msgid "Send WhatsApp as well as SMS, or send WhatsApp only and use SMS just when WhatsApp fails or the message has no template."
 msgstr ""
 
-#: includes/formulario.php:357
+#: includes/formulario.php:358
 msgid "A Telegram bot cannot write to a phone number, only to someone who has started a chat with it. The shop owners get the new order message in the chats below, and customers get the same messages as by SMS if they join from the link shown on their order."
 msgstr ""
 
-#: includes/formulario.php:361
+#: includes/formulario.php:362
 msgid "Send Telegram messages:"
 msgstr ""
 
-#: includes/formulario.php:368
+#: includes/formulario.php:369
 msgid "Telegram gateway:"
 msgstr ""
 
-#: includes/formulario.php:383
-msgid "Your Telegram chat ID:"
+#: includes/formulario.php:384
+msgid "Your Telegram chat IDs:"
 msgstr ""
 
-#: includes/formulario.php:384
+#: includes/formulario.php:385
 msgid "Where you receive the new order message. Write to your bot first. You can add several chat IDs separated by | character; group IDs start with a minus sign."
 msgstr ""
 
-#: includes/formulario.php:393
+#: includes/formulario.php:394
 msgid "Let customers join:"
 msgstr ""
 
-#: includes/formulario.php:394
+#: includes/formulario.php:395
 msgid "Shows a link on the order received page and on the order in My Account. A customer who opens it and presses Start gets the order messages by Telegram."
 msgstr ""
 
 #. translators: %s: Telegram bot username.
-#: includes/formulario.php:403
+#: includes/formulario.php:404
 #, php-format
 msgid "Bot: @%s."
 msgstr ""
 
-#: includes/formulario.php:405
+#: includes/formulario.php:406
 msgid "Connected: customers can join."
 msgstr ""
 
-#: includes/formulario.php:405
+#: includes/formulario.php:406
 msgid "Not connected yet: save the settings again."
 msgstr ""
 
-#: includes/formulario.php:417
+#: includes/formulario.php:418
 msgid "Save Changes"
 msgstr ""
 

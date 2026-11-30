@@ -381,7 +381,7 @@ $apg_sms_telegram      = get_option( 'apg_sms_telegram', [] );
 			<tr valign="top" class="apg-canal-telegram">
 				<th scope="row" class="titledesc">
 					<label for="apg_sms_settings[chat_telegram]">
-						<?php esc_html_e( 'Your Telegram chat ID:', 'woocommerce-apg-sms-notifications' ); ?>
+						<?php esc_html_e( 'Your Telegram chat IDs:', 'woocommerce-apg-sms-notifications' ); ?>
 						<span class="woocommerce-help-tip" data-tip="<?php esc_attr_e( 'Where you receive the new order message. Write to your bot first. You can add several chat IDs separated by | character; group IDs start with a minus sign.', 'woocommerce-apg-sms-notifications' ); ?>"></span>
 					</label>
 				</th>

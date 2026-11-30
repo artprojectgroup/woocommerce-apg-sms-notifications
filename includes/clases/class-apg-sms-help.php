@@ -156,7 +156,7 @@ class APG_SMS_Help {
 				'title' => __( 'Telegram', 'woocommerce-apg-sms-notifications' ),
 				'items' => array(
 					__( 'In the Telegram tab. Telegram is free, but a bot cannot write to a phone number: only to someone who has opened a chat with it. Create the bot with @BotFather and paste its token here. SMS, WhatsApp and Telegram can all be on at once.', 'woocommerce-apg-sms-notifications' ),
-					__( 'Your Telegram chat ID', 'woocommerce-apg-sms-notifications' ) => __( 'where you get the new order message. Write to your bot first. Several chats go separated by a vertical bar, and group chats start with a minus sign.', 'woocommerce-apg-sms-notifications' ),
+					__( 'Your Telegram chat IDs', 'woocommerce-apg-sms-notifications' ) => __( 'where you get the new order message. Write to your bot first. Several chats go separated by a vertical bar, and group chats start with a minus sign.', 'woocommerce-apg-sms-notifications' ),
 					__( 'Let customers join', 'woocommerce-apg-sms-notifications' )    => __( 'shows the customer a link on the order received page and on the order in My Account. Whoever opens it and presses Start gets the same order messages as by SMS. A bot can only serve one shop, so in a network each shop needs its own bot.', 'woocommerce-apg-sms-notifications' ),
 				),
 			),
