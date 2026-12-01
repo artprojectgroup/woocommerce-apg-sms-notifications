@@ -97,6 +97,8 @@ On our official website you can learn more about [**WC - APG SMS Notifications**
 
 You can also read the [full documentation](https://artprojectgroup.com/documentation/wc-apg-sms-notifications), with every setting explained one by one.
 
+Or try it right now in the [live demo](https://demos.artprojectgroup.com/woocommerce-apg-sms-notifications/): a complete WordPress that opens in your own browser, with the plugin already installed and set up.
+
 = Comments =
 Don’t forget to leave us your comment on:
 

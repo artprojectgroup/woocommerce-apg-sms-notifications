@@ -111,6 +111,8 @@ En nuestro sitio web oficial puede obtener más información sobre [**WC - APG S
 
 Tienes la [documentación completa](https://artprojectgroup.es/documentacion/wc-apg-notificaciones-sms), con cada ajuste explicado uno a uno.
 
+Y puedes probarlo ya en la [demo](https://demos.artprojectgroup.es/woocommerce-apg-sms-notifications/): un WordPress completo que se abre en tu propio navegador, con el plugin ya instalado y configurado.
+
 ### Comentarios
 
 No olvides dejarnos tu comentario en:
