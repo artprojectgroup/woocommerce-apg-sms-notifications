@@ -96,7 +96,8 @@ div.informacion a {
 
 table.apg-table .select2-container,
 table.apg-table textarea,
-table.apg-table input[type="text"] {
+table.apg-table input[type="text"],
+table.apg-table input[type="password"] {
 	min-width: 100%;
 	max-width: 100%;
 	width: 100% !important;
@@ -186,7 +187,16 @@ table.apg-table textarea {
 	display: none;
 }
 
-/* La explicación de cada canal, a un ancho que se lee de un vistazo */
+/* La explicación de cada canal, al mismo ancho que la barra de pestañas y las tablas */
 .apg-pestana > p {
-	max-width: 860px;
+	width: 79%;
+	max-width: 586px;
+}
+
+/* En pantallas estrechas, a todo el ancho como las tablas */
+@media screen and (max-width: 806px) {
+	.apg-pestanas.nav-tab-wrapper,
+	.apg-pestana > p {
+		width: 100%;
+	}
 }

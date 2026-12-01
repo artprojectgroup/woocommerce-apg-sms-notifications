@@ -5,7 +5,7 @@ Tags: SMS notifications, SMS gateway, SMS messages
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.0.1
+Stable tag: 4.0.2
 WC requires at least: 5.6
 WC tested up to: 11.3.1
 License: GNU General Public License v3 or later
@@ -51,7 +51,7 @@ Add to your WooCommerce store SMS notifications to your customers when the order
 * Possibility to inform the owner or owners of the store about new orders.
 * Possibility to send, or not, international SMS.
 * Possibility to notify the shipping phone number, if it’s different from the billing phone number.
-* 100% compatible with [WPML](https://wpml.org/?aid=80296&affiliate_key=m66Ss5ps0xoS).
+* 100% compatible with [WPML](https://wpml.org/?aid=80296&affiliate_key=m66Ss5ps0xoS) and [Polylang](https://wordpress.org/plugins/polylang/): every message, DLT template ID and WhatsApp template can be translated, and each customer gets them in the language of their order.
 * Support for custom order statuses.
 * Support for custom order numbers from [WooCommerce Sequential Order Numbers Pro](http://www.woothemes.com/products/sequential-order-numbers-pro/) plugin.
 * Normalizes phone numbers to the international E.164 format using the billing country, respecting numbers already written with + or 00. It can be turned off.
@@ -76,6 +76,7 @@ Add to your WooCommerce store SMS notifications to your customers when the order
 * Has *apg_sms_phone_process* and *apg_sms_phone_return* filters to facilitate the phone number process from third-party plugins.
 * Has *apg_sms_phone_e164* and *apg_sms_national_lengths* filters to adjust the phone number normalization.
 * Has *apg_sms_whatsapp_template* and *apg_sms_whatsapp_api_version* filters and the *apg_sms_message_sent* action.
+* Has *apg_sms_translate_setting*, *apg_sms_order_language* and *apg_sms_owner_language* filters to translate the texts with any other translation plugin.
 * Possibility to notify multiple phone numbers via filter *apg_sms_phone_return*.
 * Once setup is fully automated.
 * Contextual help on the settings page, explaining every setting without leaving the screen.
@@ -139,6 +140,13 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 3. Telegram tab: the bot, the owner chats and customer sign-up from the order.
 
 == Changelog ==
+= 4.0.2 =
+* Every text can be translated with WPML or Polylang: custom status messages, DLT template IDs and WhatsApp templates (name, language and parameters), not only the standard messages, and translations are validated like the original texts.
+* Customers get their messages in the language of their order, also when the status is changed from the dashboard or by the on-hold delay and repeat; the owner gets them in the site's main language.
+* Fixed Polylang compatibility: the messages were neither registered nor translated.
+* The strings are registered whenever the texts change, also from the network settings, after updating the plugin and when WPML or Polylang are activated.
+* New apg_sms_translate_setting, apg_sms_order_language and apg_sms_owner_language filters to work with any other translation plugin.
+* All the fields on the settings screen have the same width, password fields included, and the WhatsApp and Telegram tabs use the same width as the SMS tab.
 = 4.0.1 =
 * Fixed the message texts, which gained HTML entities every time the settings were saved.
 * Fixed the owner notification: it was not sent with only the owner message selected, and it was sent twice with the on-hold delay.

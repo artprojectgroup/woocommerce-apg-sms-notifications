@@ -2,7 +2,7 @@
 /*
 Plugin Name: WC - APG SMS Notifications
 Requires Plugins: woocommerce
-Version: 4.0.1
+Version: 4.0.2
 Plugin URI: https://wordpress.org/plugins/woocommerce-apg-sms-notifications/
 Description: Add to WooCommerce SMS notifications to your clients for order status changes. Also you can receive an SMS message when the shop get a new order and select if you want to send international SMS. The plugin add the international dial code automatically to the client phone number.
 Author URI: https://artprojectgroup.es/
@@ -32,7 +32,7 @@ define( 'DIRECCION_apg_sms', plugin_basename( __FILE__ ) );
  *
  * @var string
  */
-define( 'VERSION_apg_sms', '4.0.1' );
+define( 'VERSION_apg_sms', '4.0.2' );
 
 // Funciones generales de APG
 include_once __DIR__ . '/includes/admin/funciones-apg.php';
@@ -66,10 +66,9 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) { // También cuando es
 	include_once __DIR__ . '/includes/admin/telegram.php';
 	include_once __DIR__ . '/includes/admin/multisitio.php';
 
-	// Comprobamos si está instalado y activo WPML.
-	// ICL_SITEPRESS_VERSION se define al cargar WPML y siempre antes que icl_object_id, que esta
-	// marcada @deprecated desde WPML 3.2: detectar WPML solo con ella significa que, si una version
-	// futura la elimina, los mensajes dejan de traducirse sin dar ningun error.
+	// $wpml_activo se conserva para quien la lea desde otro plugin, pero el plugin ya no la usa: con
+	// Polylang valia false, porque su API de WPML se carga despues que este fichero. La deteccion
+	// buena es apg_sms_hay_traductor(), que mira la API en el momento de usarla.
 	// Se declaran globales porque WP-CLI carga los plugins dentro de una funcion: sin esto, un cambio
 	// de estado hecho por WP-CLI (o por Action Scheduler ejecutado con WP-CLI) enviaba mensajes vacios.
 	global $wpml_activo, $mensajes;
@@ -103,28 +102,52 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) { // También cuando es
     ];
 
 	/**
-	 * Registra los mensajes SMS en WPML para traduccion.
+	 * Registra los textos del plugin para traducirlos con WPML, Polylang o cualquier plugin que use la API de cadenas de WPML.
 	 *
 	 * @param array<string,mixed> $apg_sms_settings Ajustes del plugin.
 	 * @return void
 	 */
 	function apg_registra_wpml( $apg_sms_settings ) {
-		global $wpml_activo, $mensajes;
-
-		if ( ! is_array( $apg_sms_settings ) ) {
+		if ( ! is_array( $apg_sms_settings ) || ! apg_sms_hay_traductor() ) {
 			return;
 		}
-        
-		// Registramos los mensajes en WPML
-        foreach ( $mensajes as $mensaje ) {
-            $texto  = isset( $apg_sms_settings[ $mensaje ] ) ? $apg_sms_settings[ $mensaje ] : '';
-            if ( $wpml_activo && function_exists( 'icl_register_string' ) ) { // API de cadenas de String Translation
-                icl_register_string( 'apg_sms', $mensaje, esc_textarea( $texto ) );
-            } elseif ( $wpml_activo ) { // Versión 3.2 o superior
-                do_action( 'wpml_register_single_string', 'apg_sms', $mensaje, esc_textarea( $texto ) );
-            }
-        }
+
+		// Todos los textos: mensajes, estados personalizados, plantillas DLT y plantillas de WhatsApp.
+		// Escapados como siempre, para que las traducciones ya hechas sigan valiendo.
+		foreach ( apg_sms_claves_traducibles( $apg_sms_settings ) as $clave ) {
+			$texto = esc_textarea( $apg_sms_settings[ $clave ] );
+			if ( function_exists( 'icl_register_string' ) ) { // API de cadenas de String Translation y de Polylang
+				icl_register_string( 'apg_sms', $clave, $texto );
+			} else { // Versión 3.2 o superior
+				do_action( 'wpml_register_single_string', 'apg_sms', $clave, $texto );
+			}
+		}
 	}
+
+	/**
+	 * Registra las cadenas cuando cambian los textos: al guardar los ajustes del sitio o los de la
+	 * red, al actualizar el plugin y al activar WPML o Polylang. Se compara una huella de los textos,
+	 * así que no se registra nada en cada carga (https://wordpress.org/support/topic/wpml-registration-of-strings-on-all-page-loads/).
+	 *
+	 * @return void
+	 */
+	function apg_sms_registra_cadenas() {
+		if ( wp_doing_ajax() || ! current_user_can( apg_sms_capacidad_de_ajustes() ) || ! apg_sms_hay_traductor() ) { // Sólo quien gestiona la tienda, y no en cada petición AJAX
+			return;
+		}
+		$ajustes = apg_sms_dame_ajustes();
+		if ( ! is_array( $ajustes ) ) {
+			return;
+		}
+		$textos = array_intersect_key( $ajustes, array_flip( apg_sms_claves_traducibles( $ajustes ) ) );
+		$huella = md5( (string) wp_json_encode( $textos ) );
+		if ( get_option( 'apg_sms_cadenas_registradas' ) === $huella ) {
+			return;
+		}
+		apg_registra_wpml( $ajustes );
+		update_option( 'apg_sms_cadenas_registradas', $huella, true );
+	}
+	add_action( 'admin_init', 'apg_sms_registra_cadenas', 20 );
 	
 
 	/**
@@ -210,10 +233,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) { // También cuando es
 	 * @return array<string,mixed> Ajustes normalizados.
 	 */
 	function apg_sms_update( $apg_sms_settings ) {
-		$apg_sms_settings   = apg_sms_sanea_ajustes( $apg_sms_settings ); // Nada se guarda sin validar: la pasarela y los campos de seleccion contra su lista blanca, el resto saneado segun su tipo.
-        apg_registra_wpml( $apg_sms_settings ); // Sólo al guardar, nunca en cada carga (https://wordpress.org/support/topic/wpml-registration-of-strings-on-all-page-loads/)
-		
-		return $apg_sms_settings;
+		return apg_sms_sanea_ajustes( $apg_sms_settings ); // Nada se guarda sin validar: la pasarela y los campos de seleccion contra su lista blanca, el resto saneado segun su tipo. Las cadenas las registra apg_sms_registra_cadenas() al volver a la pantalla.
 	}
 
 	/**
@@ -257,14 +277,15 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) { // También cuando es
 		$variables = esc_textarea( $apg_sms_settings['variables'] );
 		$contexto  = [ 'order' => $pedido, 'variables' => $variables, 'note' => '' ];
 
-		// Mensaje para el/los propietarios
+		// Mensaje para el/los propietarios, en el idioma principal del sitio
 		if ( $al_propietario ) {
-			$mensaje_propietario = apg_sms_procesa_variables( apg_sms_texto_del_mensaje( $apg_sms_settings, 'mensaje_pedido' ), $pedido, $variables );
+			$ajustes_propietario = apg_sms_ajustes_traducidos( $apg_sms_settings, apg_sms_idioma_del_propietario() );
+			$mensaje_propietario = apg_sms_procesa_variables( apg_sms_texto_del_mensaje( $ajustes_propietario, 'mensaje_pedido' ), $pedido, $variables );
 			if ( '' !== trim( $mensaje_propietario ) ) { // Sin texto no se gasta saldo
-				foreach ( apg_sms_telefonos_del_propietario( $pedido, $apg_sms_settings ) as $administrador ) {
-					apg_sms_envia( $apg_sms_settings, $administrador, $mensaje_propietario, $estado, true, $contexto );
+				foreach ( apg_sms_telefonos_del_propietario( $pedido, $ajustes_propietario ) as $administrador ) {
+					apg_sms_envia( $ajustes_propietario, $administrador, $mensaje_propietario, $estado, true, $contexto );
 				}
-				apg_sms_envia_telegram( $apg_sms_settings, $mensaje_propietario, $estado, true, $pedido );
+				apg_sms_envia_telegram( $ajustes_propietario, $mensaje_propietario, $estado, true, $pedido );
 			}
 		}
 		if ( ! $al_cliente ) {
@@ -294,10 +315,11 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) { // También cuando es
 			}
 		}
 
-		// Mensaje para el cliente
-		$mensaje = apg_sms_procesa_variables( apg_sms_texto_del_mensaje( $apg_sms_settings, $clave_cliente ), $pedido, $variables );
+		// Mensaje para el cliente, en el idioma de su pedido: también desde el escritorio, el retardo y el temporizador
+		$ajustes_cliente = apg_sms_ajustes_traducidos( $apg_sms_settings, apg_sms_idioma_del_pedido( $pedido ) );
+		$mensaje         = apg_sms_procesa_variables( apg_sms_texto_del_mensaje( $ajustes_cliente, $clave_cliente ), $pedido, $variables );
 		if ( '' !== trim( $mensaje ) ) { // Sin texto no se gasta saldo
-			apg_sms_envia_al_cliente( $apg_sms_settings, $pedido, $mensaje, $estado, $contexto );
+			apg_sms_envia_al_cliente( $ajustes_cliente, $pedido, $mensaje, $estado, $contexto );
 		}
 	}
 	add_action( 'woocommerce_order_status_changed', 'apg_sms_procesa_estados', 10 ); // Funciona cuando el pedido cambia de estado
@@ -372,9 +394,10 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) { // También cuando es
 		include_once __DIR__ . '/includes/admin/proveedores.php';
 		$variables     = esc_textarea( $apg_sms_settings['variables'] );
 		$nota_cliente  = wptexturize( isset( $datos['customer_note'] ) ? $datos['customer_note'] : '' );
-		$texto_de_nota = apg_sms_procesa_variables( apg_sms_texto_del_mensaje( $apg_sms_settings, 'mensaje_nota' ), $pedido, $variables, $nota_cliente );
+		$ajustes_cliente = apg_sms_ajustes_traducidos( $apg_sms_settings, apg_sms_idioma_del_pedido( $pedido ) ); // En el idioma del pedido
+		$texto_de_nota   = apg_sms_procesa_variables( apg_sms_texto_del_mensaje( $ajustes_cliente, 'mensaje_nota' ), $pedido, $variables, $nota_cliente );
 		if ( '' !== trim( $texto_de_nota ) ) { // Sin texto no se gasta saldo
-			apg_sms_envia_al_cliente( $apg_sms_settings, $pedido, $texto_de_nota, 'mensaje_nota', [ 'order' => $pedido, 'variables' => $variables, 'note' => $nota_cliente ] );
+			apg_sms_envia_al_cliente( $ajustes_cliente, $pedido, $texto_de_nota, 'mensaje_nota', [ 'order' => $pedido, 'variables' => $variables, 'note' => $nota_cliente ] );
 		}
 	}
 	add_action( 'woocommerce_new_customer_note', 'apg_sms_procesa_notas', 10 );
@@ -429,6 +452,7 @@ function apg_sms_desinstalar_sitio() {
 	delete_option( 'apg_sms_settings' );
 	delete_option( 'apg_sms_aviso_proveedores' );
 	delete_option( 'apg_sms_telegram' );
+	delete_option( 'apg_sms_cadenas_registradas' );
 	wp_unschedule_hook( 'apg_sms_ejecuta_el_temporizador' );
 	wp_unschedule_hook( 'apg_sms_ejecuta_el_retraso' );
 	delete_transient( 'apg_sms_plugin' ); // Transitorio de versiones anteriores a la 3.3.0

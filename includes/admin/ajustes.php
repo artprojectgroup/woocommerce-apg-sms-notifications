@@ -366,6 +366,25 @@ function apg_sms_listado_de_mensajes_disponibles() {
 }
 
 /**
+ * Claves de todos los mensajes que se pueden guardar: los fijos (mensaje_pedido, mensaje_nota...) y
+ * uno por cada estado de pedido, sin el prefijo wc-, que es como los usa el formulario para los
+ * estados personalizados. De cada una cuelgan su plantilla DLT (dlt_<clave>) y su plantilla de
+ * WhatsApp (whatsapp_plantilla_<clave>, whatsapp_idioma_<clave> y whatsapp_parametros_<clave>).
+ *
+ * @return array<int,string>
+ */
+function apg_sms_claves_de_mensajes() {
+	$estados = array_map(
+		function ( $estado ) {
+			return ( 0 === strpos( $estado, 'wc-' ) ) ? substr( $estado, 3 ) : $estado;
+		},
+		array_keys( wc_get_order_statuses() )
+	);
+
+	return array_values( array_unique( array_merge( array_diff( array_keys( apg_sms_listado_de_mensajes_disponibles() ), [ 'todos' ] ), $estados ) ) );
+}
+
+/**
  * Devuelve todas las claves de ajuste de proveedor conocidas.
  *
  * @return array<int,string> Lista de claves.
@@ -418,6 +437,29 @@ function apg_sms_sanea_con_porcentajes( $texto, $multilinea = false ) {
 }
 
 /**
+ * Sanea un texto traducible (un mensaje, su plantilla DLT o un campo de su plantilla de WhatsApp)
+ * con la misma regla al guardarlo y al traducirlo: la traduccion llega de WPML, de Polylang o de un
+ * filtro, y en WPML la pueden escribir traductores que no son administradores.
+ *
+ * @param string $clave Clave del ajuste.
+ * @param string $valor Texto.
+ * @return string
+ */
+function apg_sms_sanea_texto( $clave, $valor ) {
+	$valor = (string) $valor;
+	if ( 0 === strpos( $clave, 'whatsapp_plantilla_' ) ) { // Meta solo admite minusculas, numeros y guion bajo.
+		return substr( (string) preg_replace( '/[^a-z0-9_]/', '', strtolower( $valor ) ), 0, 512 );
+	}
+	if ( 0 === strpos( $clave, 'whatsapp_idioma_' ) ) { // es, en_US, pt_BR...
+		$valor = trim( $valor );
+
+		return preg_match( '/^[a-z]{2,3}(_[A-Za-z]{2,4})?$/', $valor ) ? $valor : '';
+	}
+
+	return apg_sms_sanea_con_porcentajes( $valor, true ); // Mensajes, plantillas DLT y parametros de WhatsApp, con sus variables.
+}
+
+/**
  * Sanea y valida los ajustes antes de guardarlos.
  *
  * Todo lo que llega del formulario pasa por aqui: los campos de seleccion y la
@@ -444,20 +486,14 @@ function apg_sms_sanea_ajustes( $ajustes ) {
 		},
 		array_keys( wc_get_order_statuses() )
 	); // Sin el prefijo wc-, como los usa el formulario
+	$claves       = apg_sms_claves_de_mensajes();
 	$textos       = array_merge(
-		array_keys( $mensajes ),
+		$claves,
 		array_map(
-			function ( $estado ) {
-				return 'dlt_' . $estado;
+			function ( $clave ) {
+				return 'dlt_' . $clave;
 			},
-			array_keys( $mensajes )
-		),
-		$estados,
-		array_map(
-			function ( $estado ) {
-				return 'dlt_' . $estado;
-			},
-			$estados
+			$claves
 		)
 	);
 	$saneados     = [];
@@ -494,14 +530,7 @@ function apg_sms_sanea_ajustes( $ajustes ) {
 			if ( ! in_array( $whatsapp[2], $textos, true ) ) { // Solo mensajes y estados que existen.
 				continue;
 			}
-			if ( 'plantilla' === $whatsapp[1] ) { // Meta solo admite minusculas, numeros y guion bajo.
-				$saneados[ $clave ] = substr( preg_replace( '/[^a-z0-9_]/', '', strtolower( $valor ) ), 0, 512 );
-			} elseif ( 'idioma' === $whatsapp[1] ) { // es, en_US, pt_BR...
-				$valor              = trim( $valor );
-				$saneados[ $clave ] = preg_match( '/^[a-z]{2,3}(_[A-Za-z]{2,4})?$/', $valor ) ? $valor : '';
-			} else { // Un parametro por linea, con variables.
-				$saneados[ $clave ] = apg_sms_sanea_con_porcentajes( $valor, true );
-			}
+			$saneados[ $clave ] = apg_sms_sanea_texto( $clave, $valor );
 		} elseif ( 'chat_telegram' === $clave ) { // Identificadores de chat separados por |.
 			$chats              = array_filter(
 				array_map( 'trim', explode( '|', $valor ) ),
@@ -517,7 +546,9 @@ function apg_sms_sanea_ajustes( $ajustes ) {
 		} elseif ( 'campo_debug' === $clave ) { // Destinatario del informe de depuracion.
 			$correo             = sanitize_email( $valor );
 			$saneados[ $clave ] = is_email( $correo ) ? $correo : '';
-		} elseif ( in_array( $clave, $textos, true ) || 'variables' === $clave ) { // Mensajes y variables personalizadas.
+		} elseif ( in_array( $clave, $textos, true ) ) { // Mensajes y sus plantillas DLT.
+			$saneados[ $clave ] = apg_sms_sanea_texto( $clave, $valor );
+		} elseif ( 'variables' === $clave ) { // Variables personalizadas, una por linea.
 			$saneados[ $clave ] = apg_sms_sanea_con_porcentajes( $valor, true );
 		} else { // Credenciales, telefonos y cualquier clave anadida por terceros.
 			$saneados[ $clave ] = apg_sms_sanea_con_porcentajes( $valor );

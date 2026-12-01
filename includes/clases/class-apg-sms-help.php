@@ -129,6 +129,7 @@ class APG_SMS_Help {
 					__( 'Custom Order Statuses & Actions', 'woocommerce-apg-sms-notifications' ) => __( 'brings in the statuses your shop has added on top of the WooCommerce ones, from a carrier plugin or your own workflow. Each status you select gets its own message, and only the selected ones send it.', 'woocommerce-apg-sms-notifications' ),
 					__( 'Custom variables', 'woocommerce-apg-sms-notifications' )           => __( 'your own order fields, one per line and without the percent signs, so you can use them in the messages like any other variable.', 'woocommerce-apg-sms-notifications' ),
 					__( 'order_product variable full details', 'woocommerce-apg-sms-notifications' ) => __( 'makes that variable write the whole order line by line instead of just the product names. Watch the length: an SMS is paid for in chunks of 160 characters.', 'woocommerce-apg-sms-notifications' ),
+					__( 'Translations', 'woocommerce-apg-sms-notifications' )               => __( 'with WPML or Polylang, every message, DLT template ID and WhatsApp template appears in their string translation screen, in the apg_sms group, once you save these settings. Each customer gets them in the language of their order, and the owner in the main language of the site.', 'woocommerce-apg-sms-notifications' ),
 				),
 			),
 

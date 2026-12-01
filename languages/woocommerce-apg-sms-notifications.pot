@@ -2,14 +2,14 @@
 # This file is distributed under the GNU General Public License v3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WC - APG SMS Notifications 4.0.1\n"
+"Project-Id-Version: WC - APG SMS Notifications 4.0.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-apg-sms-notifications\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T19:19:36+00:00\n"
+"POT-Creation-Date: 2026-12-01T08:30:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-apg-sms-notifications\n"
@@ -39,17 +39,17 @@ msgstr ""
 msgid "https://artprojectgroup.es/"
 msgstr ""
 
-#: apg-sms.php:151
+#: apg-sms.php:174
 #: includes/admin/multisitio.php:22
 msgid "APG SMS Notifications"
 msgstr ""
 
-#: apg-sms.php:151
+#: apg-sms.php:174
 #: includes/admin/multisitio.php:22
 msgid "SMS Notifications"
 msgstr ""
 
-#: apg-sms.php:400
+#: apg-sms.php:423
 msgid "This plugin requires WooCommerce to be active to run!"
 msgstr ""
 
@@ -740,122 +740,130 @@ msgstr ""
 msgid "makes that variable write the whole order line by line instead of just the product names. Watch the length: an SMS is paid for in chunks of 160 characters."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:136
+#: includes/clases/class-apg-sms-help.php:132
+msgid "Translations"
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:132
+msgid "with WPML or Polylang, every message, DLT template ID and WhatsApp template appears in their string translation screen, in the apg_sms group, once you save these settings. Each customer gets them in the language of their order, and the owner in the main language of the site."
+msgstr ""
+
+#: includes/clases/class-apg-sms-help.php:137
 msgid "Orders on hold"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:138
+#: includes/clases/class-apg-sms-help.php:139
 msgid "An order waiting for a bank transfer is the one case where sending the message straight away is of no use: the customer has not paid yet. These two settings are only about that status."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:139
+#: includes/clases/class-apg-sms-help.php:140
 #: includes/formulario.php:241
 msgid "Order on-hold delay (minutes)"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:139
+#: includes/clases/class-apg-sms-help.php:140
 msgid "waits those minutes before writing, and only writes if the order is still on hold. An order paid in the meantime never gets the reminder."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:140
+#: includes/clases/class-apg-sms-help.php:141
 #: includes/formulario.php:251
 msgid "Order on-hold timer (hours)"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:140
+#: includes/clases/class-apg-sms-help.php:141
 msgid "repeats the message every so many hours while the order stays on hold. Leave it empty and it is sent only once."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:145
+#: includes/clases/class-apg-sms-help.php:146
 #: includes/formulario.php:72
 msgid "WhatsApp"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:147
+#: includes/clases/class-apg-sms-help.php:148
 msgid "In the WhatsApp tab. WhatsApp only lets a business write first with templates approved by Meta. Create one per message in WhatsApp Manager, in the Utility category, and fill in here its name, its language and its parameters."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:148
+#: includes/clases/class-apg-sms-help.php:149
 msgid "WhatsApp gateway"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:148
+#: includes/clases/class-apg-sms-help.php:149
 msgid "the WhatsApp Business Cloud API of Meta needs the phone number ID and a permanent access token of a system user."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:149
+#: includes/clases/class-apg-sms-help.php:150
 msgid "WhatsApp and SMS"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:149
+#: includes/clases/class-apg-sms-help.php:150
 msgid "send both, or WhatsApp only. With WhatsApp only, the SMS still goes out when WhatsApp fails or when that message has no template, so no customer is left without notice."
 msgstr ""
 
 #. translators: %billing_first_name% and %id% are SMS variables and {{1}}, {{2}} WhatsApp placeholders: keep them as they are.
-#: includes/clases/class-apg-sms-help.php:151
+#: includes/clases/class-apg-sms-help.php:152
 msgid "Parameters"
 msgstr ""
 
 #. translators: %billing_first_name% and %id% are SMS variables and {{1}}, {{2}} WhatsApp placeholders: keep them as they are.
-#: includes/clases/class-apg-sms-help.php:151
+#: includes/clases/class-apg-sms-help.php:152
 #, php-format
 msgid "one line per parameter of the template: the first line fills {{1}}, the second {{2}}. Use the same variables as in the SMS, such as %billing_first_name% or %id%."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:156
+#: includes/clases/class-apg-sms-help.php:157
 #: includes/formulario.php:75
 msgid "Telegram"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:158
+#: includes/clases/class-apg-sms-help.php:159
 msgid "In the Telegram tab. Telegram is free, but a bot cannot write to a phone number: only to someone who has opened a chat with it. Create the bot with @BotFather and paste its token here. SMS, WhatsApp and Telegram can all be on at once."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:159
+#: includes/clases/class-apg-sms-help.php:160
 msgid "Your Telegram chat IDs"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:159
+#: includes/clases/class-apg-sms-help.php:160
 msgid "where you get the new order message. Write to your bot first. Several chats go separated by a vertical bar, and group chats start with a minus sign."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:160
+#: includes/clases/class-apg-sms-help.php:161
 msgid "Let customers join"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:160
+#: includes/clases/class-apg-sms-help.php:161
 msgid "shows the customer a link on the order received page and on the order in My Account. Whoever opens it and presses Start gets the same order messages as by SMS. A bot can only serve one shop, so in a network each shop needs its own bot."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:165
+#: includes/clases/class-apg-sms-help.php:166
 msgid "Troubleshooting"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:167
+#: includes/clases/class-apg-sms-help.php:168
 msgid "For when a message does not arrive. The answer almost always comes from the gateway, not from the plugin."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:168
+#: includes/clases/class-apg-sms-help.php:169
 msgid "Send debug information?"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:168
+#: includes/clases/class-apg-sms-help.php:169
 msgid "emails you what the gateway answered to each send, which is where you find out whether it was refused, whether the number was wrong or whether you have run out of credit."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:169
+#: includes/clases/class-apg-sms-help.php:170
 msgid "Log"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:169
+#: includes/clases/class-apg-sms-help.php:170
 msgid "every message a gateway refuses is also written, with the number hidden, in WooCommerce > Status > Logs, under woocommerce-apg-sms-notifications."
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:170
+#: includes/clases/class-apg-sms-help.php:171
 msgid "email address"
 msgstr ""
 
-#: includes/clases/class-apg-sms-help.php:170
+#: includes/clases/class-apg-sms-help.php:171
 msgid "where to send that information. Remember to switch it off once the problem is solved, or every order writes to you."
 msgstr ""
 

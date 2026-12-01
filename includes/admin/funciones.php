@@ -191,27 +191,154 @@ function apg_sms_mensajes_elegidos( $ajustes ) {
 }
 
 /**
- * Texto guardado de un mensaje, traducido con WPML si esta activo.
+ * Texto guardado de un mensaje, escapado con esc_textarea(): apg_sms_envia_por() lo decodifica antes
+ * de enviarlo. Los ajustes tienen que llegar ya traducidos con apg_sms_ajustes_traducidos().
  *
- * Va escapado con esc_textarea() porque asi se registra en WPML (apg_registra_wpml()), y la
- * traduccion se busca por ese mismo texto. apg_sms_envia_por() lo decodifica antes de enviarlo.
- *
- * @param array<string,mixed> $ajustes Ajustes.
+ * @param array<string,mixed> $ajustes Ajustes traducidos.
  * @param string              $clave   Clave del mensaje (mensaje_recibido, un estado personalizado...).
  * @return string
  */
 function apg_sms_texto_del_mensaje( $ajustes, $clave ) {
-	global $wpml_activo;
+	return esc_textarea( isset( $ajustes[ $clave ] ) ? (string) $ajustes[ $clave ] : '' );
+}
 
-	$texto = esc_textarea( isset( $ajustes[ $clave ] ) ? (string) $ajustes[ $clave ] : '' );
-	if ( ! $wpml_activo ) {
-		return $texto;
-	}
-	if ( apg_sms_wpml_cadenas_antiguas() ) { // API de cadenas de String Translation
-		return icl_translate( 'apg_sms', $clave, $texto );
+/**
+ * Si hay un plugin de traduccion que entienda la API de cadenas de WPML: WPML con String Translation
+ * o Polylang, que la implementa tal cual. Se mira la propia API y en el momento, no el plugin al
+ * cargar: Polylang la carga despues que nosotros y solo cuando ya tiene idiomas, y WPML sin String
+ * Translation no la tiene. Asi las cadenas se registran cuando de verdad se pueden registrar.
+ *
+ * @return bool
+ */
+function apg_sms_hay_traductor() {
+	return has_action( 'wpml_register_single_string' ) || has_filter( 'wpml_translate_single_string' ) || apg_sms_wpml_cadenas_antiguas();
+}
+
+/**
+ * Claves de los ajustes que se traducen y que tienen texto: los mensajes (los fijos y los de los
+ * estados personalizados), su plantilla DLT y su plantilla de WhatsApp (nombre, idioma y
+ * parametros). Cada idioma puede tener su propia plantilla aprobada en Meta o en el registro DLT.
+ *
+ * @param array<string,mixed> $ajustes Ajustes.
+ * @return array<int,string>
+ */
+function apg_sms_claves_traducibles( $ajustes ) {
+	$claves = [];
+	foreach ( apg_sms_claves_de_mensajes() as $mensaje ) {
+		foreach ( [ $mensaje, 'dlt_' . $mensaje, 'whatsapp_plantilla_' . $mensaje, 'whatsapp_idioma_' . $mensaje, 'whatsapp_parametros_' . $mensaje ] as $clave ) {
+			if ( isset( $ajustes[ $clave ] ) && is_string( $ajustes[ $clave ] ) && '' !== trim( $ajustes[ $clave ] ) ) {
+				$claves[] = $clave;
+			}
+		}
 	}
 
-	return apply_filters( 'wpml_translate_single_string', $texto, 'apg_sms', $clave ); // WPML 3.2 o superior
+	return $claves;
+}
+
+/**
+ * Traduce un ajuste a un idioma.
+ *
+ * Las cadenas se registran escapadas con esc_textarea() (asi lo hacen todas las versiones, y
+ * cambiarlo dejaria huerfanas las traducciones ya hechas), de modo que se buscan escapadas y se
+ * devuelven decodificadas. Sin idioma, WPML y Polylang usan el actual.
+ *
+ * @param string $texto  Texto guardado.
+ * @param string $clave  Clave del ajuste, que es el nombre de la cadena en el contexto apg_sms.
+ * @param string $idioma Codigo de idioma, o cadena vacia para el actual.
+ * @return string
+ */
+function apg_sms_traduce( $texto, $clave, $idioma = '' ) {
+	$texto     = (string) $texto;
+	$traducido = esc_textarea( $texto );
+	if ( apg_sms_hay_traductor() ) {
+		$lengua = ( '' === (string) $idioma ) ? null : (string) $idioma;
+		if ( has_filter( 'wpml_translate_single_string' ) ) { // WPML 3.2 o superior y Polylang
+			$traducido = apply_filters( 'wpml_translate_single_string', $traducido, 'apg_sms', $clave, $lengua );
+		} elseif ( apg_sms_wpml_cadenas_antiguas() ) { // API antigua de String Translation
+			$tiene_traduccion = null;
+			$traducido        = icl_translate( 'apg_sms', $clave, $traducido, false, $tiene_traduccion, $lengua );
+		}
+	}
+	$traducido = htmlspecialchars_decode( (string) $traducido, ENT_QUOTES );
+
+	/**
+	 * Permite traducir los textos del plugin con cualquier otro plugin de traduccion.
+	 *
+	 * @since 4.0.2
+	 *
+	 * @param string $traducido Texto ya traducido por WPML o Polylang, o el original.
+	 * @param string $clave     Clave del ajuste (mensaje_recibido, dlt_mensaje_recibido, whatsapp_plantilla_mensaje_recibido...).
+	 * @param string $idioma    Idioma pedido: el del pedido, el principal del sitio o vacio.
+	 * @param string $texto     Texto original guardado en los ajustes.
+	 */
+	$traducido = (string) apply_filters( 'apg_sms_translate_setting', $traducido, $clave, (string) $idioma, $texto );
+
+	return apg_sms_sanea_texto( $clave, $traducido ); // La traduccion pasa por la misma regla que el original al guardarlo.
+}
+
+/**
+ * Los ajustes con todos sus textos traducidos a un idioma.
+ *
+ * @param array<string,mixed> $ajustes Ajustes.
+ * @param string              $idioma  Codigo de idioma, o cadena vacia para el actual.
+ * @return array<string,mixed>
+ */
+function apg_sms_ajustes_traducidos( $ajustes, $idioma ) {
+	$ajustes = (array) $ajustes;
+	foreach ( apg_sms_claves_traducibles( $ajustes ) as $clave ) {
+		$ajustes[ $clave ] = apg_sms_traduce( $ajustes[ $clave ], $clave, $idioma );
+	}
+
+	return $ajustes;
+}
+
+/**
+ * Idioma en el que se hizo un pedido: el que guarda WooCommerce Multilingual (WPML) o Polylang for
+ * WooCommerce. Vacio si no lo sabe ninguno, y entonces se usa el idioma actual.
+ *
+ * @param WC_Order $pedido Pedido.
+ * @return string
+ */
+function apg_sms_idioma_del_pedido( $pedido ) {
+	$idioma = '';
+	if ( $pedido instanceof WC_Order ) {
+		$idioma = (string) $pedido->get_meta( 'wpml_language', true ); // WooCommerce Multilingual
+		if ( '' === $idioma && class_exists( 'PLLWC_Data_Store' ) ) { // Polylang for WooCommerce, tambien con HPOS
+			try {
+				$idioma = (string) PLLWC_Data_Store::load( 'order_language' )->get_language( $pedido->get_id() );
+			} catch ( Exception $error ) {
+				$idioma = '';
+			}
+		}
+	}
+
+	/**
+	 * Permite indicar el idioma del pedido cuando lo guarda otro plugin de traduccion.
+	 *
+	 * @since 4.0.2
+	 *
+	 * @param string        $idioma Codigo de idioma, o cadena vacia si no se sabe.
+	 * @param WC_Order|null $pedido Pedido.
+	 */
+	return (string) apply_filters( 'apg_sms_order_language', $idioma, $pedido );
+}
+
+/**
+ * Idioma de los mensajes al propietario: el principal del sitio, sea cual sea el del cliente.
+ *
+ * @return string
+ */
+function apg_sms_idioma_del_propietario() {
+	$idioma = apg_sms_hay_traductor() ? (string) apply_filters( 'wpml_default_language', null ) : '';
+
+	/**
+	 * Permite cambiar el idioma de los mensajes al propietario.
+	 *
+	 * @since 4.0.2
+	 *
+	 * @param string $idioma Codigo de idioma, o cadena vacia para el actual.
+	 */
+	return (string) apply_filters( 'apg_sms_owner_language', $idioma );
 }
 
 /**

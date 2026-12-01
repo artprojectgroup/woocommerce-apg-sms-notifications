@@ -11,7 +11,7 @@ Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
 
-Stable tag: 4.0.1
+Stable tag: 4.0.2
 WC requires at least: 5.6
 
 WC tested up to: 11.3.1
@@ -61,7 +61,7 @@ Añade a tu tienda WooCommerce notificaciones SMS a tus clientes cuando cambie e
 - Posibilidad de informar al propietario o propietarios de la tienda sobre nuevos pedidos.
 - Posibilidad de enviar, o no, SMS internacionales.
 - Posibilidad de notificar al número de teléfono de envío, si es distinto del número de teléfono de facturación.
-- 100% compatible con [WPML](https://wpml.org/?aid=80296&affiliate_key=m66Ss5ps0xoS).
+- 100% compatible con [WPML](https://wpml.org/?aid=80296&affiliate_key=m66Ss5ps0xoS) y [Polylang](https://wordpress.org/plugins/polylang/): todos los mensajes, los ID de plantilla DLT y las plantillas de WhatsApp se pueden traducir, y cada cliente los recibe en el idioma de su pedido.
 - Ayuda contextual en la página de ajustes, que explica cada opción sin salir de la pantalla.
 - Soporte para los estados de pedido personalizados.
 - Soporte para los números de pedido personalizados del plugin [WooCommerce Sequential Order Numbers Pro](http://www.woothemes.com/products/sequential-order-numbers-pro/).
@@ -87,6 +87,7 @@ Añade a tu tienda WooCommerce notificaciones SMS a tus clientes cuando cambie e
 - Dispone de los filtros *apg_sms_phone_process* y *apg_sms_phone_return* para facilitar el procesamiento del número de teléfono desde plugins de terceros.
 - Dispone de los filtros *apg_sms_phone_e164* y *apg_sms_national_lengths* para ajustar la normalización del número de teléfono.
 - Dispone de los filtros *apg_sms_whatsapp_template* y *apg_sms_whatsapp_api_version* y de la acción *apg_sms_message_sent*.
+- Dispone de los filtros *apg_sms_translate_setting*, *apg_sms_order_language* y *apg_sms_owner_language* para traducir los textos con cualquier otro plugin de traducción.
 - Posibilidad de notificar a múltiples números de teléfono vía filtro *apg_sms_phone_return*.
 - Una vez configurado es totalmente automático.
 
@@ -157,6 +158,14 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 *En ningún caso **Art Project Group** proporciona ningún tipo de soporte técnico gratuito.*
 
 ## Changelog
+
+### 4.0.2
+- Todos los textos se pueden traducir con WPML o Polylang: los mensajes de los estados personalizados, los ID de plantilla DLT y las plantillas de WhatsApp (nombre, idioma y parámetros), no sólo los mensajes estándar, y las traducciones se validan como los textos originales.
+- Los clientes reciben los mensajes en el idioma de su pedido, también cuando el estado se cambia desde el escritorio o lo envían el retardo y la repetición de los pedidos en espera; el propietario los recibe en el idioma principal del sitio.
+- Corregida la compatibilidad con Polylang: los mensajes no se registraban ni se traducían.
+- Las cadenas se registran cada vez que cambian los textos, también desde los ajustes de la red, al actualizar el plugin y al activar WPML o Polylang.
+- Nuevos filtros apg_sms_translate_setting, apg_sms_order_language y apg_sms_owner_language para trabajar con cualquier otro plugin de traducción.
+- Todos los campos de la pantalla de ajustes miden lo mismo, también los de contraseña, y las pestañas de WhatsApp y Telegram tienen el mismo ancho que la de SMS.
 
 ### 4.0.1
 - Corregidos los textos de los mensajes, que ganaban entidades HTML cada vez que se guardaban los ajustes.
