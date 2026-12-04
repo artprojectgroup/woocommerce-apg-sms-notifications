@@ -5,7 +5,7 @@ Tags: SMS notifications, SMS gateway, SMS messages
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.0.2
+Stable tag: 4.0.3
 WC requires at least: 5.6
 WC tested up to: 11.3.1
 License: GNU General Public License v3 or later
@@ -142,6 +142,8 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 3. Telegram tab: the bot, the owner chats and customer sign-up from the order.
 
 == Changelog ==
+= 4.0.3 =
+* Security: choosing Adlinks Labs or Moplet shows a warning in the settings, because those gateways only work without encryption.
 = 4.0.2 =
 * Every text can be translated with WPML or Polylang: custom status messages, DLT template IDs and WhatsApp templates (name, language and parameters), not only the standard messages, and translations are validated like the original texts.
 * Customers get their messages in the language of their order, also when the status is changed from the dashboard or by the on-hold delay and repeat; the owner gets them in the site's main language.

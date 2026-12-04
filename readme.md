@@ -11,7 +11,7 @@ Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
 
-Stable tag: 4.0.2
+Stable tag: 4.0.3
 WC requires at least: 5.6
 
 WC tested up to: 11.3.1
@@ -160,6 +160,9 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 *En ningún caso **Art Project Group** proporciona ningún tipo de soporte técnico gratuito.*
 
 ## Changelog
+
+### 4.0.3
+- Seguridad: al elegir Adlinks Labs o Moplet, los ajustes avisan de que esas pasarelas sólo funcionan sin cifrar.
 
 ### 4.0.2
 - Todos los textos se pueden traducir con WPML o Polylang: los mensajes de los estados personalizados, los ID de plantilla DLT y las plantillas de WhatsApp (nombre, idioma y parámetros), no sólo los mensajes estándar, y las traducciones se validan como los textos originales.

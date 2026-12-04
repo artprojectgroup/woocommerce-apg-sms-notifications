@@ -47,6 +47,20 @@ function apg_sms_listado_de_proveedores( $listado_de_proveedores ) {
 }
 
 /**
+ * Pasarelas que sólo admiten HTTP sin cifrar.
+ *
+ * Adlinks Labs y Moplet sirven HTTPS con un certificado caducado el 9 de enero de 2021 y emitido
+ * para otro dominio (CN=www.walkover.in), así que wp_remote_get() lo rechaza y el envío tiene que
+ * ir por HTTP (proveedores.php). Comprobado de nuevo el 4 de diciembre de 2026. Si alguna renueva
+ * el certificado, se pasa su URL a HTTPS y se quita de esta lista.
+ *
+ * @return string[] Claves de las pasarelas.
+ */
+function apg_sms_pasarelas_sin_cifrar() {
+	return [ 'adlinks', 'moplet' ];
+}
+
+/**
  * Pinta los campos de los proveedores.
  *
  * @param array<string,string> $listado_de_proveedores    Listado de proveedores.
@@ -62,6 +76,19 @@ function apg_sms_campos_de_proveedores( $listado_de_proveedores, $campos_de_prov
 	foreach ( $listado_de_proveedores as $valor => $proveedor ) {
 		if ( empty( $campos_de_proveedores[ $valor ] ) ) { // Una pasarela de terceros puede no pedir nada aquí (credenciales en wp-config.php)
 			continue;
+		}
+		if ( in_array( $valor, apg_sms_pasarelas_sin_cifrar(), true ) ) { // La fila lleva la clase de la pasarela: ajustes.js la muestra sólo cuando está elegida
+			echo '
+  <tr valign="top" class="' . esc_attr( $valor ) . '">
+	<td colspan="2" class="apg-sms-sin-cifrar"><div class="notice notice-warning inline"><p>' . esc_html(
+				sprintf(
+					// translators: %s: SMS gateway name.
+					__( '%s only accepts connections without encryption, because its security certificate expired years ago. The authentication key, your customers\' phone numbers and the text of every message travel unencrypted over the Internet. If you can, choose another gateway.', 'woocommerce-apg-sms-notifications' ),
+					$proveedor
+				)
+			) . '</p></div></td>
+  </tr>
+			';
 		}
 		foreach ( $campos_de_proveedores[ $valor ] as $valor_campo => $campo ) {
 			$campo_label    = ucfirst( $campo );
