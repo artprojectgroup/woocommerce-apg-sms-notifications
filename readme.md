@@ -250,7 +250,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Pequeños arreglos.
 
-### 2.27
+### 2.27.0
 
 - Arreglo de estados personalizados.
 
@@ -263,7 +263,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Añadido el filtro *apg_sms_normalize_message*.
 
-### 2.26
+### 2.26.0
 
 - Añadida compatibilidad con HPOS.
 
@@ -273,7 +273,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 - Actualización de hoja de estilo.
 - Actualización de captura de pantalla.
 
-### 2.25
+### 2.25.0
 
 - Añadido soporte para SMS.CX (SMS Connexion). **Actualización patrocinada por [SMS.CX (SMS Connexion)](https://sms.cx)**.
 
@@ -306,7 +306,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Pequeños arreglos.
 
-### 2.24
+### 2.24.0
 
 - Corregida una vulnerabilidad reportada.
 
@@ -314,27 +314,27 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Añadido soporte para DLT (India) en Moplet. **Actualización patrocinada por [Moplet](https://moplet.com)**.
 
-### 2.23
+### 2.23.0
 
 - Añadido soporte para WhatsApp Message By WA Api. **Actualización patrocinada por [WhatsApp Message By WA Api](https://waapi.co)**.
 
-### 2.22
+### 2.22.0
 
 - Añadido soporte para sendSMS.ro. **Actualización patrocinada por [sendSMS.ro](https://www.sendsms.ro/en/)**.
 - Actualización de API de Clickatell.
 - Actualización de API de SMS Lane (Transactional SMS only).
 
-### 2.21
+### 2.21.0
 
 - Añadido soporte para Altiria. **Actualización patrocinada por [Altiria](https://www.altiria.com/)**.
 
-### 2.20
+### 2.20.0
 
 - Pequeños arreglos.
 - Ahora puedes retrasar X minutos el mensaje para pedidos en espera. **Modificación ideada por [webdados](https://github.com/artprojectgroup/woocommerce-apg-sms-notifications/pull/8)**.
 - Añadido soporte para seleccionar unicode en BulkGate. **Modificación ideada por [webdados](https://github.com/artprojectgroup/woocommerce-apg-sms-notifications/pull/6)**.
 
-### 2.19
+### 2.19.0
 
 - Añadido soporte para los estados de pedido pendiente, fallido, cancelado y devuelto.
 
@@ -346,7 +346,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Pequeños arreglos.
 
-### 2.18
+### 2.18.0
 
 - Añadido soporte para Adlinks Labs. **Actualización patrocinada por [Adlinks Labs](http://adlinks.websmsc.com/)**.
 - Añadido soporte para BulkGate. **Modificación ideada por [webdados](https://github.com/artprojectgroup/woocommerce-apg-sms-notifications/pull/5)**.
@@ -356,7 +356,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Pequeños arreglos.
 
-### 2.17
+### 2.17.0
 
 - Añadido soporte para MobTexting. **Modificación ideada por [laxman-ka](https://github.com/artprojectgroup/woocommerce-apg-sms-notifications/pull/3)**.
 
@@ -369,11 +369,11 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 - Pequeños arreglos.
 - Añadido soporte para múltiples números de teléfono vía filtro *apg_sms_phone_return*. **Actualización patrocinada por [HaitiPay](https://haitipay.com)**.
 
-### 2.16
+### 2.16.0
 
 - Añadido soporte para Moplet. **Actualización patrocinada por [Moplet](https://moplet.com)**.
 
-### 2.15
+### 2.15.0
 
 - Añadido soporte para Routee. **Actualización patrocinada por [Routee](https://www.routee.net)**.
 
@@ -411,7 +411,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Pequeños arreglos.
 
-### 2.14
+### 2.14.0
 
 - Pequeños arreglos.
 - Reescrito control de mensajes a enviar.
@@ -465,7 +465,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Arreglo del código internacional para LabsMobile.
 
-### 2.13
+### 2.13.0
 
 - Añadido soporte para MSGWOW. **Actualización patrocinada por [MSGWOW](http://msgwow.com)**.
 
@@ -485,7 +485,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Ajuste para optimizar la compatibilidad con WooCommerce 3.0.
 
-### 2.12
+### 2.12.0
 
 - Ajuste para optimizar la compatibilidad con WooCommerce 3.0.
 - Nueva opción para seleccionar la URL de la API de BulkSMS.
@@ -494,7 +494,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 - Añadido patrocinio de Twizo.
 - Actualización de la captura de pantalla.
 
-### 2.11
+### 2.11.0
 
 - Arreglo de compatibilidad con WPML.
 - Añadido soporte para Twizo. **Actualización patrocinada por [Twizo](https://www.twizo.com)**.
@@ -503,16 +503,16 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Soporte para instalaciones multisitio.
 
-### 2.10
+### 2.10.0
 
 - Añadida opción de notificación múltiple a varios teléfonos de propietarios. **Actualización patrocinada por [Jeff Chambliss](http://www.stickertalk.com/)**.
 
-### 2.9
+### 2.9.0
 
 - Añadido soporte para Nexmo **Modificación ideada por [Gine](https://github.com/artprojectgroup/woocommerce-apg-sms-notifications/pull/1)**.
 - Actualización de la URL de la API de BulkSMS.
 
-### 2.8
+### 2.8.0
 
 - Arreglo de distintos errores.
 - Traducción idioma francés gracias a [**Studios Jurdan**](http://www.jurdan.biz).
@@ -627,17 +627,17 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Corrección de error que provoca el envío masivo de correos a la cuenta del autor.
 
-### 2.7
+### 2.7.0
 
 - Soporte para la nueva API de mVaayoo.
 - Soporte para SMS Country.
 - Modificación de la estructura interna del plugin para ajustarse a los estándares de WordPress.
 
-### 2.6
+### 2.6.0
 
 - Añadida nueva variable %order_product% para mostrar el nombre del primer producto del pedido. **Actualización patrocinada por [Sanam Patel](http://san.am/)**.
 
-### 2.5
+### 2.5.0
 
 - Soporte para SMS Lane (Transactional SMS only). **Actualización patrocinada por [SMS Lane (India)](http://www.smslane.com/)**.
 
@@ -650,7 +650,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 - Eliminadas las librerías externas de los proveedores SMS Twilio y Clockwork.
 - Simplificado el acceso a la API de Clickatell.
 
-### 2.4
+### 2.4.0
 
 - Posibilidad de introducir un número de teléfono de propietario diferente al utilizado en los proveedores Twilio e iSMS Malaysia. **Actualización patrocinada por [Arpit Tambi](http://www.ask-oracle.com)**.
 
@@ -660,7 +660,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 - Nuevos enlaces e iconos.
 - Nueva captura de pantalla.
 
-### 2.3
+### 2.3.0
 
 - Soporte para iSMS Malaysia. **Actualización patrocinada por [Wan Nur Izzati](https://profiles.wordpress.org/wniizzati/)**.
 
@@ -681,30 +681,30 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 - Solucionado un error con Twilio.
 - Solucionado un error al procesar el número de teléfono del propietario.
 
-### 2.2
+### 2.2.0
 
 - Añadido soporte de los estados personalizados del plugin [WooCommerce Advance Order Status](http://codecanyon.net/item/woocommerce-advance-order-status/6222931?ref=apgmijas).
 - Añadido soporte para los números de pedido personalizados del plugin [WooCommerce Sequential Order Numbers Pro](http://www.woothemes.com/products/sequential-order-numbers-pro/).
 - Arreglo de error que borraba toda la configuración al desactivar el plugin.
 - Corrección menor que evita la aparición de un código de error al recopilar información sobre el plugin.
 
-### 2.1
+### 2.1.0
 
 - Soporte para Esebun Business (Enterprise & Developers only). **Actualización patrocinada por [Esebun Business](http://www.bz.esebun.com/)**.
 
-### 2.0
+### 2.0.0
 
 - Añadido soporte de los estados personalizados del plugin [Custom Order Statuses & Actions](http://codecanyon.net/item/woocommerce-custom-order-status-actions/6392174?ref=apgmijas). **Actualización patrocinada por [Chirag Vora](https://profiles.wordpress.org/chirag740)**.
 - Arreglos menores del código encargado de mostrar las variables de WooCommerce.
 - Actualización de la apariencia de los campos de selección.
 - Actualización de la captura de pantalla.
 
-### 1.6
+### 1.6.0
 
 - Arreglo del código que traduce las variables de WooCommerce y las variables personalizadas de otros plugins. **Ojo: No es compatible con versiones anteriores a WooCommerce 2.1.0.**
 - Actualizada la lista de las variables preestablecidas soportadas.
 
-### 1.5
+### 1.5.0
 
 - Soporte para VoipStunt.
 - Eliminación de CURL por las funciones nativas de WordPress.
@@ -717,18 +717,18 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Comentada una línea que envía un correo electrónico automático a Art Project Group.
 
-### 1.4
+### 1.4.0
 
 - Añadido soporte para mVaayoo.
 - Solucionado un error que enviaba mensajes duplicados a los clientes con algunos medios de pago.
 - Añadida caché para los datos externos.
 - Cambio del botón y enlace de donación.
 
-### 1.3
+### 1.3.0
 
 - Añadida nueva función que limpia la base de datos al desinstalar el plugin.
 
-### 1.2
+### 1.2.0
 
 - Arreglo de errores detectados con Twilio.
 
@@ -736,11 +736,11 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Editada la notificación por correo electrónico al autor.
 
-### 1.1
+### 1.1.0
 
 - Añadida posibilidad de crear nuestras propias variables personalizadas.
 
-### 1.0
+### 1.0.0
 
 - Añadido soporte para MSG91.
 - Arreglo de error que permitía enviar SMS internacionales a pesar de no estar seleccionada la opción.
@@ -754,7 +754,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 - Eliminación de imagen externa por otra local.
 - Arreglo de codificación con Clockwork.
 
-### 0.9
+### 0.9.0
 
 - Actualización de las hojas de estilo acorde al nuevo WordPress 3.8.
 
@@ -798,7 +798,7 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Arreglo de error al enviar cambios de estado en los pedidos.
 
-### 0.8
+### 0.8.0
 
 - Arreglo de error al enviar mensajes a Clockwork.
 - Mejora del código de control y limpieza de teléfonos.
@@ -812,19 +812,19 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 - Actualización de la captura de pantalla.
 - Añadidos nuevos enlaces.
 
-### 0.7
+### 0.7.0
 
 - Añadido soporte para OPEN DND.
 
-### 0.6
+### 0.6.0
 
 - Añadida la personalización de los mensajes.
 
-### 0.5
+### 0.5.0
 
 - Añadido soporte para BulkSMS.
 
-### 0.4
+### 0.4.0
 
 - Pequeñas mejoras en el código y arreglo de erratas en las traducciones.
 
@@ -832,15 +832,15 @@ Si necesitas ayuda para configurar o instalar **WC - APG SMS Notifications**, **
 
 - Arreglo de pequeño error en el código.
 
-### 0.3
+### 0.3.0
 
 - Añadido el envío de notas al cliente.
 
-### 0.2
+### 0.2.0
 
 - Mejorado el código que comprueba el código internacional.
 
-### 0.1
+### 0.1.0
 
 - Versión inicial.
 

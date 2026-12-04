@@ -213,20 +213,20 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 * Small fixes.
 = 2.27.0.1 =
 * Small fixes.
-= 2.27 =
+= 2.27.0 =
 + Custom status fixes.
 = 2.26.1 =
 * Small fixes.
 * Removal of obsolete SMS providers.
 = 2.26.0.1 =
 * Added filter *apg_sms_normalize_message*. 
-= 2.26 =
+= 2.26.0 =
 * Added HPOS support.
 = 2.25.0.1 =
 * Header updated.
 * Stylesheet updated.
 * Screenshot updated.
-= 2.25 =
+= 2.25.0 =
 * Added support for SMS.CX (SMS Connexion). **Update sponsored by [SMS.CX (SMS Connexion)](https://sms.cx)**.
 = 2.24.4.1 =
 * Small fixes.
@@ -243,44 +243,44 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 * Small fixes.
 = 2.24.0.1 =
 * Small fixes.
-= 2.24 =
+= 2.24.0 =
 * Fixed a reported vulnerability.
 = 2.23.1 =
 * Added support for DLT (India) in Moplet. **Update sponsored by [Moplet](https://moplet.com)**.
-= 2.23 =
+= 2.23.0 =
 * Added support for WhatsApp Message By WA Api. **Update sponsored by [WhatsApp Message By WA Api](https://waapi.co)**.
-= 2.22 =
+= 2.22.0 =
 * Added support for sendSMS.ro. **Update sponsored by [sendSMS.ro](https://www.sendsms.ro/en/)**.
 * Clickatell API update.
 * SMS Lane (Transactional SMS only) API update.
-= 2.21 =
+= 2.21.0 =
 * Added support for Altiria. **Update sponsored by [Altiria](https://www.altiria.com/)**.
-= 2.20 =
+= 2.20.0 =
 * Small fixes.
 * Now you can delay X minutes the message for on-hold orders. **Modification devised by [webdados](https://github.com/artprojectgroup/woocommerce-apg-sms-notifications/pull/8)**.
 * Added unicode selection support to BulkGate. **Modification devised by [webdados](https://github.com/artprojectgroup/woocommerce-apg-sms-notifications/pull/6)**.
-= 2.19 =
+= 2.19.0 =
 * Added support for pending, failed, canceled and refund order statuses.
 = 2.18.2 =
 * Small fixes for LabsMobile Spain.
 = 2.18.1 =
 * Small fixes.
-= 2.18 =
+= 2.18.0 =
 * Added support for Adlinks Labs. **Update sponsored by [Adlinks Labs](http://adlinks.websmsc.com/)**.
 * Added support for BulkGate. **Modification devised by [webdados](https://github.com/artprojectgroup/woocommerce-apg-sms-notifications/pull/5)**.
 * Removed support for Open DND.
 = 2.17.1 =
 * Small fixes.
-= 2.17 =
+= 2.17.0 =
 * Added support for MobTexting. **Modification devised by [laxman-ka](https://github.com/artprojectgroup/woocommerce-apg-sms-notifications/pull/3)**.
 = 2.16.1.1 =
 * Added *apg_sms_message_return* filter.
 = 2.16.1 =
 * Small fixes.
 * Added support for multiple phone numbers via filter *apg_sms_phone_return*. **Update sponsored by [HaitiPay](https://haitipay.com)**.
-= 2.16 =
+= 2.16.0 =
 * Added support for Moplet. **Update sponsored by [Moplet](https://moplet.com)**.
-= 2.15 =
+= 2.15.0 =
 * Added support for Routee. **Update sponsored by [Routee](https://www.routee.net)**.
 = 2.14.1.3 =
 * Small fixes.
@@ -300,7 +300,7 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 * Small fixes.
 = 2.14.0.1 =
 * Small fixes.
-= 2.14 =
+= 2.14.0 =
 * Small fixes.
 * Rewrote control messages to send. 
 * Rewrote settings form.
@@ -332,7 +332,7 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 * Added filter *apg_sms_send_message* to prevent sending SMS messages from third-party plugins. **Modification devised by [Marco Almeida](http://www.webdados.pt/)**.
 = 2.13.0.1 =
 * Fixed international prefix code for LabsMobile.
-= 2.13 =
+= 2.13.0 =
 * Added support for MSGWOW. **Update sponsored by [MSGWOW](http://msgwow.com)**.
 = 2.12.1.3 =
 * Fixed localization.
@@ -342,24 +342,24 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 * BulkSMS API URL updated.
 = 2.12.1 =
 * Adjust to optimize WooCommerce 3.0 compatibility.
-= 2.12 =
+= 2.12.0 =
 * Adjust to optimize WooCommerce 3.0 compatibility.
 * New option to select the BulkSMS API URL.
 * New option to select the messages to send.
 * New option to send the full information from order products.
 * Added Twizo sponsorship.
 * Updated screenshot.
-= 2.11 =
+= 2.11.0 =
 * Fixed WPML compatibility.
 * Added support for Twizo. **Update sponsored by [Twizo](https://www.twizo.com)**.
 = 2.10.1 =
 * Support for multisite installation.
-= 2.10 =
+= 2.10.0 =
 * Added notification option to multiple owners’ phone **Update sponsored by [Jeff Chambliss](http://www.stickertalk.com/)**.
-= 2.9 =
+= 2.9.0 =
 * Added support for Nexmo **Modification devised by [Gine](https://github.com/artprojectgroup/woocommerce-apg-sms-notifications/pull/1)**.
 * BulkSMS API URL updated.
-= 2.8 =
+= 2.8.0 =
 * Fixed various errors.
 * French language translation thanks to [**Studios Jurdan**](http://www.jurdan.biz).
 = 2.7.11 =
@@ -422,26 +422,26 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 * Fixed small errors found.
 = 2.7.0.1 =
 * Fixed bug that causes mass mailing to the author account.
-= 2.7 =
+= 2.7.0 =
 * Support for mVaayoo new API.
 * Support for SMS Country.
 * Changing the internal plugin structure to conform WordPress standards.
-= 2.6 =
+= 2.6.0 =
 * Added new %order_product% variable to display the name of the first product of the order.  **Update sponsored by [Sanam Patel](http://san.am/)**.
-= 2.5 =
+= 2.5.0 =
 * Support for SMS Lane (Transactional SMS only). **Update sponsored by [SMS Lane (India)](http://www.smslane.com/)**.
 = 2.4.2 =
 * Fixed a problem detected in mVaayoo provider.
 = 2.4.1 = 
 * Removed external libraries from SMS Twilio and Clockwork.
 * Simplified access to Clickatell API.
-= 2.4 =
+= 2.4.0 =
 * Possibility to enter a owner phone number different from that used in Twilio and iSMS Malaysia providers. **Update sponsored by [Arpit Tambi](http://www.ask-oracle.com)**.
 = 2.3.1 =
 * Fixed a problem detected in mVaayoo and BulkSMS providers.
 * New links and icons.
 * New screenshot. 
-= 2.3 =
+= 2.3.0 =
 * Support for iSMS Malaysia. **Update sponsored by [Wan Nur Izzati](https://profiles.wordpress.org/wniizzati/)**.
 = 2.2.2.2 =
 * Changing the plugin URL in Art Project Group.
@@ -452,42 +452,42 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 = 2.2.1 =
 * Fixed an error in Twilio.
 * Fixed an error on processing the owner phone number.
-= 2.2 =
+= 2.2.0 =
 * Added support for custom states from [WooCommerce Advance Order Status](http://codecanyon.net/item/woocommerce-advance-order-status/6222931?ref=apgmijas) plugin.
 * Added support for custom order states from [WooCommerce Sequential Order Numbers Pro](http://www.woothemes.com/products/sequential-order-numbers-pro/) plugin.
 * Fixed bug that erased all settings when disable the plugin.
 * Minor correction that prevents the occurrence of an error code when information about the plugin was collected.
-= 2.1 =
+= 2.1.0 =
 * Support for Esebun Business (Enterprise & Developers only). **Update sponsored by [Esebun Business](http://www.bz.esebun.com/)**.
-= 2.0 =
+= 2.0.0 =
 * Added support for custom order states from [Custom Order Statuses & Actions](http://codecanyon.net/item/woocommerce-custom-order-status-actions/6392174?ref=apgmijas) plugin. **Update sponsored by [Chirag Vora](https://profiles.wordpress.org/chirag740)**.
 * Minor fixes on code which display WooCommerce variables.
 * Updated appearance of select fields.
 * Updated screenshot.
-= 1.6 =
+= 1.6.0 =
 * Fixed the code that translates WooCommerce variables and custom variables from other plugins. **Note: Not compatible with WooCommerce versions prior to 2.1.0.**
 * Updated the list of predefined variables supported.
-= 1.5 =
+= 1.5.0 =
 * Support for VoipStunt.
 * CURL replaced by native WordPress functions. 
 = 1.4.2 =
 * Changed donation link.
 = 1.4.1 =
 * Commented a line that sends an automatic email to Art Project Group.
-= 1.4 =
+= 1.4.0 =
 * Added support for mVaayoo.
 * Fixed an error that sent duplicate customers messages with some payments.
 * Added cache for external data.
 * Changed donation button and link.
-= 1.3 =
+= 1.3.0 =
 * Added new feature to clean the database at the plugin uninstall.
-= 1.2 =
+= 1.2.0 =
 * Fixed bug detected on Twilio.
 = 1.1.1 =
 * Edited email notification to the author.
-= 1.1 =
+= 1.1.0 =
 * Added ability to create our own custom variables.
-= 1.0 =
+= 1.0.0 =
 * Added support for MSG91.
 * Fixed error that allows to send international SMS without option selected.
 = 0.9.2 =
@@ -495,7 +495,7 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 = 0.9.1 =
 * Removed external image by other local.
 * Fixed Clockwork coding.
-= 0.9 =
+= 0.9.0 =
 * Updated stylesheet according new WordPress 3.8.
 = 0.8.9 =
 * Fixed Clockwork messages error.
@@ -519,7 +519,7 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 * Added plugin score buttons.
 = 0.8.1 =
 * Fixed error with order status changes sending.
-= 0.8 =
+= 0.8.0 =
 * Fixed error with Clockwork messages sending.
 * Improved control code and phone cleaning.
 * Fixed notification option for store owner.
@@ -529,21 +529,21 @@ If you need help configuring or installing **WC - APG SMS Notifications**, **Art
 * Changed plugin links.
 * Updated screenshot.
 * Added new links.
-= 0.7 =
+= 0.7.0 =
 * Added support for OPEN DND.
-= 0.6 =
+= 0.6.0 =
 * Added messages customization.
-= 0.5 =
+= 0.5.0 =
 * Added support for BulkSMS.
-= 0.4 =
+= 0.4.0 =
 * Small improvements in the code and fixed errata in translations.
 = 0.3.1 =
 * Fixed small bug in the code.
-= 0.3 =
+= 0.3.0 =
 * Added support for customer notes.
-= 0.2 =
+= 0.2.0 =
 * Improved code that checks the international code.
-= 0.1 =
+= 0.1.0 =
 * Initial version.
 
 == Upgrade Notice ==
