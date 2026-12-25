@@ -28,6 +28,7 @@ Add to your WooCommerce store SMS notifications to your customers when the order
  * [BulkSMS](http://www.bulksms.com/).
  * [Clickatell](https://www.clickatell.com/).
  * [Clockwork](https://www.clockworksms.com/).
+ * [Faraz SMS](https://farazsms.com).
  * [iSMS Malaysia](http://www.isms.com.my/).
  * [LabsMobile](https://www.labsmobile.com/es).
  * [Moplet](https://moplet.com).

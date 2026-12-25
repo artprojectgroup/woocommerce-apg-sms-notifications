@@ -55,6 +55,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) { // También cuando es
 	include_once __DIR__ . '/includes/clases/class-apg-sms-gateway.php';
 	include_once __DIR__ . '/includes/clases/class-apg-sms-gateways.php';
 	include_once __DIR__ . '/includes/pasarelas/class-apg-sms-gateway-altiria.php';
+	include_once __DIR__ . '/includes/pasarelas/class-apg-sms-gateway-farazsms.php';
 	include_once __DIR__ . '/includes/pasarelas/class-apg-sms-gateway-twilio.php';
 	include_once __DIR__ . '/includes/pasarelas/class-apg-sms-gateway-whatsapp-cloud.php';
 	include_once __DIR__ . '/includes/pasarelas/class-apg-sms-gateway-telegram.php';
