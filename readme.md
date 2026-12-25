@@ -38,6 +38,7 @@ Añade a tu tienda WooCommerce notificaciones SMS a tus clientes cuando cambie e
  - [BulkSMS](http://www.bulksms.com/).
  - [Clickatell](https://www.clickatell.com/).
  - [Clockwork](https://www.clockworksms.com/).
+ - [Faraz SMS](https://farazsms.com).
  - [iSMS Malaysia](http://www.isms.com.my/).
  - [LabsMobile](https://www.labsmobile.com/es).
  - [Moplet](https://moplet.com).

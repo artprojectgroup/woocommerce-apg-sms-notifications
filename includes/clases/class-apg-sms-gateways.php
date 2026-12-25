@@ -36,6 +36,7 @@ class APG_SMS_Gateways {
 
 		$propias = [
 			'altiria'        => 'APG_SMS_Gateway_Altiria',
+			'farazsms'       => 'APG_SMS_Gateway_Farazsms',
 			'twilio'         => 'APG_SMS_Gateway_Twilio',
 			'whatsapp_cloud' => 'APG_SMS_Gateway_WhatsApp_Cloud',
 			'telegram'       => 'APG_SMS_Gateway_Telegram',
